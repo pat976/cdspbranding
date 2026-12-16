@@ -1,7 +1,6 @@
 <?php
 
 use Glpi\Http\Firewall;
-use Glpi\Plugin\Hooks;
 
 define('PLUGIN_CDSPBRANDING_VERSION', '0.5.2');
 define('PLUGIN_CDSPBRANDING_MIN_GLPI', '12.0.0');
@@ -11,16 +10,23 @@ function plugin_init_cdspbranding(): void
 {
     global $PLUGIN_HOOKS;
 
-    $PLUGIN_HOOKS[Hooks::CSRF_COMPLIANT]['cdspbranding'] = true;
+    $PLUGIN_HOOKS['csrf_compliant']['cdspbranding'] = true;
 
     include_once(__DIR__ . '/inc/config.class.php');
 
-    if (class_exists(Firewall::class)) {
-        Firewall::addPluginStrategyForLegacyScripts(
-            'cdspbranding',
-            '#^/(public/)?(css/cdsp\.css\.php|js/cdsp\.js\.php)$#',
-            Firewall::STRATEGY_NO_CHECK
-        );
+    if (class_exists(Firewall::class)
+        && method_exists(Firewall::class, 'addPluginStrategyForLegacyScripts')
+        && defined(Firewall::class . '::STRATEGY_NO_CHECK')
+    ) {
+        try {
+            Firewall::addPluginStrategyForLegacyScripts(
+                'cdspbranding',
+                '#^/(public/)?(css/cdsp\.css\.php|js/cdsp\.js\.php)$#',
+                Firewall::STRATEGY_NO_CHECK
+            );
+        } catch (\Throwable $e) {
+            // Ne jamais bloquer le chargement du plugin si la signature Firewall évolue
+        }
     }
 
     if (!Plugin::isPluginActive('cdspbranding')) {
@@ -28,12 +34,12 @@ function plugin_init_cdspbranding(): void
     }
 
     if (Session::haveRight('config', UPDATE) || Session::haveRight('entity', UPDATE)) {
-        $PLUGIN_HOOKS[Hooks::CONFIG_PAGE]['cdspbranding'] = 'front/config.php';
+        $PLUGIN_HOOKS['config_page']['cdspbranding'] = 'front/config.php';
     }
 
-    $PLUGIN_HOOKS[Hooks::DISPLAY_LOGIN]['cdspbranding']  = 'plugin_cdspbranding_display_login';
-    $PLUGIN_HOOKS[Hooks::ADD_CSS]['cdspbranding'][]        = 'css/cdsp.css.php';
-    $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT]['cdspbranding'][] = 'js/cdsp.js.php';
+    $PLUGIN_HOOKS['display_login']['cdspbranding']    = 'plugin_cdspbranding_display_login';
+    $PLUGIN_HOOKS['add_css']['cdspbranding'][]        = 'css/cdsp.css.php';
+    $PLUGIN_HOOKS['add_javascript']['cdspbranding'][] = 'js/cdsp.js.php';
 }
 
 function plugin_cdspbranding_display_login(): void
