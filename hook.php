@@ -19,7 +19,7 @@ function plugin_cdspbranding_install(): bool
     $sign      = DBConnection::getDefaultPrimaryKeySignOption();
 
     $migration = new Migration(
-        defined('PLUGIN_CDSPBRANDING_VERSION') ? PLUGIN_CDSPBRANDING_VERSION : '0.6.0'
+        defined('PLUGIN_CDSPBRANDING_VERSION') ? PLUGIN_CDSPBRANDING_VERSION : '0.6.1'
     );
 
     if (!$DB->tableExists($table)) {

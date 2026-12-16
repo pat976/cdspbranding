@@ -6,6 +6,8 @@ Le format s'appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ## [Non publié]
 
+## [0.6.1] - 2026-12-16
+
 ### Corrigé
 - Restauration de la détection dynamique côté navigateur de la couleur principale du thème GLPI pour le fond du favicon (`public/js/cdsp.js.php`), avec prise en charge des formats CSS modernes (`rgba`, `hsl`, `oklch`), mise en cache `sessionStorage` et réactualisation au changement de thème.
 
@@ -55,7 +57,8 @@ Le format s'appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 ### Modifié
 - Évolutions de la configuration (`inc/config.class.php`, `front/config.php`, `templates/config.html.twig`), du hook (`hook.php`) et des assets (`public/css/cdsp.css.php`, `public/js/cdsp.js.php`) pour GLPI `>= 12.0.0`.
 
-[Non publié]: https://github.com/pat976/cdspbranding/compare/v0.6.0...HEAD
+[Non publié]: https://github.com/pat976/cdspbranding/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/pat976/cdspbranding/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/pat976/cdspbranding/compare/v0.5.3...v0.6.0
 [0.5.3]: https://github.com/pat976/cdspbranding/releases/tag/v0.5.3
 [0.5.2]: https://github.com/pat976/cdspbranding/releases/tag/v0.5.2
