@@ -6,6 +6,8 @@ Le format s'appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ## [Non publié]
 
+## [0.5.3] - 2026-12-16
+
 ### Ajouté
 - Ajout de `README.md` et `CHANGELOG.md` à la racine du dépôt.
 - Mise en cache serveur du favicon généré par GD (`getFaviconFromBanner()`).
@@ -27,7 +29,7 @@ Le format s'appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 - Correction des faux positifs de masquage au clic sur un lien contenant « déconnexion » ou « logout », de la fuite d'écouteurs `click` sous Turbo/HTMX, de la resynchronisation du titre sous Turbo et du bouton *Copier* hors HTTPS.
 
 ### Modifié
-- Alignement GLPI `>= 12.0.0` : utilisation de `Glpi\Plugin\Hooks`, déclaration `Glpi\Http\Firewall` pour `css/cdsp.css.php` et `js/cdsp.js.php`, chemins d'assets sans préfixe `/public/`, migration DDL via `Migration` dans `hook.php`, en-têtes `Cache-Control: private, no-store` et suppression du monkey-patch global `HTMLImageElement.prototype.src`.
+- Alignement GLPI `>= 12.0.0` : déclaration `Glpi\Http\Firewall` pour `css/cdsp.css.php` et `js/cdsp.js.php`, chemins d'assets sans préfixe `/public/`, migration DDL via `Migration` dans `hook.php`, en-têtes `Cache-Control: private, no-store` et suppression du monkey-patch global `HTMLImageElement.prototype.src`.
 - Neutralisation des valeurs par défaut (titre vide, liens rapides génériques désactivés, conservation des visuels natifs GLPI tant qu'aucun logo personnalisé n'est téléversé) pour publication open-source.
 - Mise à jour de `.gitignore` (`public/img/*` hors `.gitkeep`, `*.tar.gz`, `backups/`, `releases/`) et `.gitattributes` (`*.twig`, `*.png binary`).
 
@@ -40,5 +42,6 @@ Le format s'appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 ### Modifié
 - Évolutions de la configuration (`inc/config.class.php`, `front/config.php`, `templates/config.html.twig`), du hook (`hook.php`) et des assets (`public/css/cdsp.css.php`, `public/js/cdsp.js.php`) pour GLPI `>= 12.0.0`.
 
-[Non publié]: https://github.com/pat976/cdspbranding/compare/v0.5.2...HEAD
+[Non publié]: https://github.com/pat976/cdspbranding/compare/v0.5.3...HEAD
+[0.5.3]: https://github.com/pat976/cdspbranding/releases/tag/v0.5.3
 [0.5.2]: https://github.com/pat976/cdspbranding/releases/tag/v0.5.2
