@@ -23,6 +23,10 @@ function plugin_init_cdspbranding(): void
         );
     }
 
+    if (!Plugin::isPluginActive('cdspbranding')) {
+        return;
+    }
+
     if (Session::haveRight('config', UPDATE) || Session::haveRight('entity', UPDATE)) {
         $PLUGIN_HOOKS[Hooks::CONFIG_PAGE]['cdspbranding'] = 'front/config.php';
     }
@@ -226,4 +230,24 @@ function plugin_version_cdspbranding(): array
             ],
         ],
     ];
+}
+
+function plugin_cdspbranding_check_prerequisites(): bool
+{
+    if (version_compare(GLPI_VERSION, PLUGIN_CDSPBRANDING_MIN_GLPI, '<')) {
+        echo sprintf('Ce plugin nécessite GLPI >= %s.', PLUGIN_CDSPBRANDING_MIN_GLPI);
+        return false;
+    }
+
+    if (version_compare(PHP_VERSION, PLUGIN_CDSPBRANDING_MIN_PHP, '<')) {
+        echo sprintf('Ce plugin nécessite PHP >= %s.', PLUGIN_CDSPBRANDING_MIN_PHP);
+        return false;
+    }
+
+    return true;
+}
+
+function plugin_cdspbranding_check_config(bool $verbose = false): bool
+{
+    return true;
 }
