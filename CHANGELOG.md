@@ -1,0 +1,44 @@
+# Changelog
+
+Toutes les modifications notables apportées au plugin **cdspbranding** sont documentées dans ce fichier.
+
+Le format s'appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et ce projet suit le [Gestionnaire de versions sémantique](https://semver.org/lang/fr/).
+
+## [Non publié]
+
+### Ajouté
+- Ajout de `README.md` et `CHANGELOG.md` à la racine du dépôt.
+- Mise en cache serveur du favicon généré par GD (`getFaviconFromBanner()`).
+- Confirmation utilisateur avant réinitialisation de l'héritage ou des visuels.
+
+### Sécurité
+- Suppression de l'endpoint legacy `front/config.form.php` dépourvu de contrôle de droits.
+- Validation stricte des schémas d'URL des liens rapides (`http://`, `https://` ou chemin relatif `/`) côté serveur et client afin d'empêcher les injections XSS (`javascript:`, `data:`).
+- Contrôle d'accès par entité (`Session::haveAccessToEntity`) dans `front/config.php` et filtrage de la liste des entités accessibles dans `getEntitiesOptions()`.
+- Passage de l'export JSON en `POST` (suppression du jeton CSRF de l'URL `GET`) et limitation de taille (1 Mo) à l'import JSON.
+- Validation renforcée des images téléversées (`UPLOAD_ERR_OK`, taille max 2 Mo, vérification MIME `finfo`/`getimagesize`, dimensions max, nettoyage des anciens fichiers).
+- Encodage sécurisé `json_encode(..., JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP)` dans `setup.php` et `public/js/cdsp.js.php`, et construction DOM sécurisée sans `innerHTML`.
+- Durcissement de la validation des chemins d'assets (protection anti-traversée et liste blanche d'extensions image).
+
+### Corrigé
+- Correction d'une erreur SQL lors de la réinitialisation des visuels (`resetDefaultVisuals()`) sur une entité sans enregistrement propre.
+- Correction de la résolution d'héritage multi-entités (`resolveForEntity()`) : prise en compte effective de `apply_to_children` et parcours des ancêtres du parent le plus proche vers la racine.
+- Correction du contraste du menu déroulant *Liens rapides* et des blocs de configuration en thème sombre, ainsi que du positionnement dans la barre latérale (`aside`).
+- Correction des faux positifs de masquage au clic sur un lien contenant « déconnexion » ou « logout », de la fuite d'écouteurs `click` sous Turbo/HTMX, de la resynchronisation du titre sous Turbo et du bouton *Copier* hors HTTPS.
+
+### Modifié
+- Alignement GLPI `>= 12.0.0` : utilisation de `Glpi\Plugin\Hooks`, déclaration `Glpi\Http\Firewall` pour `css/cdsp.css.php` et `js/cdsp.js.php`, chemins d'assets sans préfixe `/public/`, migration DDL via `Migration` dans `hook.php`, en-têtes `Cache-Control: private, no-store` et suppression du monkey-patch global `HTMLImageElement.prototype.src`.
+- Neutralisation des valeurs par défaut (titre vide, liens rapides génériques désactivés, conservation des visuels natifs GLPI tant qu'aucun logo personnalisé n'est téléversé) pour publication open-source.
+- Mise à jour de `.gitignore` (`public/img/*` hors `.gitkeep`, `*.tar.gz`, `backups/`, `releases/`) et `.gitattributes` (`*.twig`, `*.png binary`).
+
+### Supprimé
+- Suppression des logos personnalisés par défaut dans `public/img/` et des URLs / références organisationnelles internes du code et de la documentation.
+- Suppression de `front/config.form.php` et de la constante erronée `GLPI_SKIP_HELPDRESK_CHECK` dans `inc/bootstrap.php`.
+
+## [0.5.2] - 2026-12-15
+
+### Modifié
+- Évolutions de la configuration (`inc/config.class.php`, `front/config.php`, `templates/config.html.twig`), du hook (`hook.php`) et des assets (`public/css/cdsp.css.php`, `public/js/cdsp.js.php`) pour GLPI `>= 12.0.0`.
+
+[Non publié]: https://github.com/pat976/cdspbranding/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/pat976/cdspbranding/releases/tag/v0.5.2

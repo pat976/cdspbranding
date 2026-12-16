@@ -1,0 +1,11 @@
+*.bak*
+*.zip
+*.tar.gz
+*.ps1
+backups/
+releases/
+public/img/*
+!public/img/.gitkeep
+Thumbs.db
+.DS_Store
+.vscode/
