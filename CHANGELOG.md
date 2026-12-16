@@ -6,6 +6,9 @@ Le format s'appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ## [Non publié]
 
+### Corrigé
+- Restauration de la détection dynamique côté navigateur de la couleur principale du thème GLPI pour le fond du favicon (`public/js/cdsp.js.php`), avec prise en charge des formats CSS modernes (`rgba`, `hsl`, `oklch`), mise en cache `sessionStorage` et réactualisation au changement de thème.
+
 ## [0.6.0] - 2026-12-16
 
 ### Ajouté

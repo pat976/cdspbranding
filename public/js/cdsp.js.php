@@ -79,20 +79,55 @@ try {
         return '#' + hex(m[1]) + hex(m[2]) + hex(m[3]);
     }
 
-    function detectDomPrimaryColor() {
-        const rootStyle = window.getComputedStyle(document.documentElement);
-        for (const varName of ['--glpi-mainmenu-bg', '--tblr-primary']) {
-            const val = (rootStyle.getPropertyValue(varName) || '').trim();
-            if (/^#[0-9A-Fa-f]{6}$/.test(val)) return val.toUpperCase();
-            if (/^#[0-9A-Fa-f]{3}$/.test(val)) {
-                return ('#' + val[1] + val[1] + val[2] + val[2] + val[3] + val[3]).toUpperCase();
-            }
-            const fromRgb = rgbToHex(val);
-            if (fromRgb) return fromRgb;
+    function cssColorToHex(colorStr) {
+        if (!colorStr) return null;
+        const val = colorStr.trim();
+        if (!val || val === 'transparent') return null;
+        if (/^#[0-9A-Fa-f]{6}$/.test(val)) return val.toUpperCase();
+        if (/^#[0-9A-Fa-f]{3}$/.test(val)) {
+            return ('#' + val[1] + val[1] + val[2] + val[2] + val[3] + val[3]).toUpperCase();
         }
-        const headerEl = document.querySelector('header.navbar, aside.navbar, .navbar-expand-md.navbar');
-        const bgHex = headerEl ? rgbToHex(window.getComputedStyle(headerEl).backgroundColor) : null;
-        return (bgHex && bgHex !== '#FFFFFF' && bgHex !== '#000000') ? bgHex : (cfg.glpiPrimaryHex || '#273656');
+        const m = val.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+        if (m) {
+            const alpha = (typeof m[4] !== 'undefined') ? parseFloat(m[4]) : 1;
+            if (alpha <= 0.05) return null;
+            return rgbToHex(val);
+        }
+        try {
+            const c = document.createElement('canvas');
+            c.width = 1;
+            c.height = 1;
+            const ctx = c.getContext('2d');
+            if (!ctx) return null;
+            ctx.fillStyle = '#010203';
+            ctx.fillStyle = val;
+            ctx.fillRect(0, 0, 1, 1);
+            const d = ctx.getImageData(0, 0, 1, 1).data;
+            if (d[3] <= 12) return null;
+            const hex = (n) => n.toString(16).padStart(2, '0').toUpperCase();
+            return '#' + hex(d[0]) + hex(d[1]) + hex(d[2]);
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function detectDomPrimaryColor() {
+        const targets = [document.documentElement, document.body].filter(Boolean);
+        for (const el of targets) {
+            const style = window.getComputedStyle(el);
+            for (const varName of ['--glpi-mainmenu-bg', '--tblr-navbar-bg', '--tblr-primary', '--bs-primary']) {
+                const hex = cssColorToHex(style.getPropertyValue(varName));
+                if (hex && hex !== '#FFFFFF' && hex !== '#000000') return hex;
+            }
+        }
+        const navSelectors = ['aside.navbar', 'header.navbar', '.navbar-vertical', '.navbar-expand-md.navbar', 'header', 'aside'];
+        for (const sel of navSelectors) {
+            const el = document.querySelector(sel);
+            if (!el) continue;
+            const bgHex = cssColorToHex(window.getComputedStyle(el).backgroundColor);
+            if (bgHex && bgHex !== '#FFFFFF' && bgHex !== '#000000') return bgHex;
+        }
+        return (cfg.glpiPrimaryHex || '#273656').toUpperCase();
     }
 
     function setFaviconHref(href) {
@@ -117,18 +152,32 @@ try {
     }
 
     function applyFavicon() {
-        // Prioriser le favicon PNG pré-généré et mis en cache côté serveur
+        const primaryHex = detectDomPrimaryColor();
+        const serverHex  = (cfg.glpiPrimaryHex || '').toUpperCase();
+        const bannerSrc  = cfg.bannerDark || cfg.bannerLight || '';
+
+        // Si la couleur détectée dans le DOM correspond déjà à celle générée côté serveur, réutiliser directement
         if (cfg.faviconUrl && cfg.faviconUrl.startsWith('data:image/png')) {
             setFaviconHref(cfg.faviconUrl);
-            return;
+            if (primaryHex === serverHex || !bannerSrc) {
+                return;
+            }
         }
 
-        const primaryHex = detectDomPrimaryColor();
-        const bannerSrc = cfg.bannerDark || cfg.bannerLight || '';
         if (!bannerSrc) {
             if (cfg.faviconUrl) setFaviconHref(cfg.faviconUrl);
             return;
         }
+
+        // Cache navigateur par (logo + couleur réelle du thème GLPI)
+        const cacheKey = `cdsp_fav_v1|${bannerSrc}|${primaryHex}`;
+        try {
+            const cached = window.sessionStorage?.getItem(cacheKey);
+            if (cached && cached.startsWith('data:image/png')) {
+                setFaviconHref(cached);
+                return;
+            }
+        } catch (e) {}
 
         const img = new Image();
         img.onload = function () {
@@ -146,7 +195,9 @@ try {
                 const dw = Math.max(1, Math.round((img.naturalWidth || size) * ratio));
                 const dh = Math.max(1, Math.round((img.naturalHeight || size) * ratio));
                 ctx.drawImage(img, Math.round((size - dw) / 2), Math.round((size - dh) / 2), dw, dh);
-                setFaviconHref(canvas.toDataURL('image/png'));
+                const dataUrl = canvas.toDataURL('image/png');
+                try { window.sessionStorage?.setItem(cacheKey, dataUrl); } catch (e) {}
+                setFaviconHref(dataUrl);
             } catch (err) {
                 setFaviconHref(cfg.faviconUrl || bannerSrc);
             }
@@ -392,7 +443,10 @@ try {
         window.__cdspBannerObserverBound = true;
 
         // Observer les changements de thème clair/sombre sur <html>
-        new MutationObserver(scheduleSync).observe(document.documentElement, {
+        new MutationObserver(function () {
+            applyFavicon();
+            scheduleSync();
+        }).observe(document.documentElement, {
             attributes: true,
             attributeFilter: ['data-bs-theme']
         });
