@@ -31,7 +31,7 @@ $redirectUrl = PluginCdspbrandingConfig::getWebPath() . '/front/config.php?entit
 // Les actions POST sont protégées par le mécanisme CSRF natif de GLPI 12 (CheckCsrfListener)
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if (isset($_POST['export_json'])) {
-        $json = PluginCdspbrandingConfig::exportConfigJson($selectedEntity);
+        $json = PluginCdspbrandingConfig::exportConfigJson($selectedEntity, true);
         header('Content-Type: application/json; charset=UTF-8');
         header('Cache-Control: private, no-store, max-age=0');
         header('Content-Disposition: attachment; filename="cdspbranding-entity-' . $selectedEntity . '.json"');
@@ -41,8 +41,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     }
 
     if (isset($_POST['import_json'])) {
-        $rawJson = '';
-        $maxJsonSize = 1048576; // 1 Mo max
+        $rawJson     = '';
+        $maxJsonSize = 12582912; // 12 Mo max (inclut jusqu'à 4 logos encodés en base64)
         if (!empty($_FILES['import_json_file']['tmp_name'])) {
             $err  = (int)($_FILES['import_json_file']['error'] ?? UPLOAD_ERR_NO_FILE);
             $size = (int)($_FILES['import_json_file']['size'] ?? 0);
@@ -53,7 +53,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             ) {
                 $rawJson = (string)file_get_contents($_FILES['import_json_file']['tmp_name']);
             } elseif ($err !== UPLOAD_ERR_NO_FILE) {
-                Session::addMessageAfterRedirect(__('Fichier JSON invalide ou trop volumineux (max 1 Mo).', 'cdspbranding'), true, ERROR);
+                Session::addMessageAfterRedirect(__('Fichier JSON invalide ou trop volumineux (max 12 Mo).', 'cdspbranding'), true, ERROR);
                 Html::redirect($redirectUrl);
             }
         }

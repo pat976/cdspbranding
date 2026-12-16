@@ -6,6 +6,16 @@ Le format s'appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ## [Non publié]
 
+## [0.6.0] - 2026-12-16
+
+### Ajouté
+- Export JSON autonome : le fichier JSON téléchargé embarque désormais les logos personnalisés de l'entité encodés en base64 (`assets`) afin de permettre une restauration complète (titre, liens rapides, icônes Tabler, visibilité et logos) en un seul fichier.
+- Restauration automatique des logos embarqués lors de l'import JSON avec validation stricte de sécurité (`base64_decode` strict, taille max 2 Mo par image, vérification MIME réelle `finfo`/`getimagesizefromstring`, dimensions max 4096 px, nettoyage des anciens fichiers).
+
+### Modifié
+- Augmentation de la limite d'import JSON de 1 Mo à 12 Mo dans `front/config.php` pour accueillir jusqu'à 4 logos encodés en base64.
+- Conservation d'un aperçu JSON léger (sans base64) dans la zone texte de `templates/config.html.twig` et gestion fluide des fichiers JSON volumineux (> 512 Ko) sans blocage navigateur.
+
 ## [0.5.3] - 2026-12-16
 
 ### Ajouté
@@ -42,6 +52,7 @@ Le format s'appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 ### Modifié
 - Évolutions de la configuration (`inc/config.class.php`, `front/config.php`, `templates/config.html.twig`), du hook (`hook.php`) et des assets (`public/css/cdsp.css.php`, `public/js/cdsp.js.php`) pour GLPI `>= 12.0.0`.
 
-[Non publié]: https://github.com/pat976/cdspbranding/compare/v0.5.3...HEAD
+[Non publié]: https://github.com/pat976/cdspbranding/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/pat976/cdspbranding/compare/v0.5.3...v0.6.0
 [0.5.3]: https://github.com/pat976/cdspbranding/releases/tag/v0.5.3
 [0.5.2]: https://github.com/pat976/cdspbranding/releases/tag/v0.5.2

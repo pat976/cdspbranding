@@ -745,7 +745,129 @@ class PluginCdspbrandingConfig extends CommonDBTM
         return $defaults;
     }
 
-    public static function exportConfigJson(int $entityId): string
+    /**
+     * Lit et encode en base64 une image d'asset valide pour l'export JSON autonome.
+     *
+     * @return array{mime: string, data: string}|null
+     */
+    private static function encodeAssetForExport(?string $storedPath): ?array
+    {
+        $parsed = self::parseSafeAssetRelPath($storedPath);
+        if ($parsed === null) {
+            return null;
+        }
+
+        $fullFile = Plugin::getPhpDir('cdspbranding') . '/public/' . $parsed[0];
+        if (!is_file($fullFile) || !is_readable($fullFile)) {
+            return null;
+        }
+
+        $size = (int)@filesize($fullFile);
+        if ($size <= 0 || $size > self::MAX_UPLOAD_BYTES) {
+            return null;
+        }
+
+        $binary = @file_get_contents($fullFile);
+        if (!is_string($binary) || $binary === '') {
+            return null;
+        }
+
+        $detectedMime = self::detectValidatedImageMime($binary);
+        if ($detectedMime === null) {
+            return null;
+        }
+
+        return [
+            'mime' => $detectedMime,
+            'data' => base64_encode($binary),
+        ];
+    }
+
+    /**
+     * Vérifie le type MIME réel et les dimensions d'un contenu binaire image.
+     */
+    private static function detectValidatedImageMime(string $binary): ?string
+    {
+        $len = strlen($binary);
+        if ($len <= 0 || $len > self::MAX_UPLOAD_BYTES) {
+            return null;
+        }
+
+        $mime = null;
+        if (function_exists('finfo_open')) {
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            if ($finfo !== false) {
+                $mime = finfo_buffer($finfo, $binary) ?: null;
+                finfo_close($finfo);
+            }
+        }
+
+        $imgInfo = @getimagesizefromstring($binary);
+        if ($imgInfo === false || empty($imgInfo[0]) || empty($imgInfo[1])) {
+            return null;
+        }
+        if ((int)$imgInfo[0] > self::MAX_IMAGE_DIMENSION || (int)$imgInfo[1] > self::MAX_IMAGE_DIMENSION) {
+            return null;
+        }
+
+        $detectedMime = is_string($mime) && $mime !== '' ? strtolower($mime) : strtolower((string)($imgInfo['mime'] ?? ''));
+        return isset(self::ALLOWED_MIME_TO_EXT[$detectedMime]) ? $detectedMime : null;
+    }
+
+    /**
+     * Décode, valide et restaure sur disque une image embarquée en base64 dans un export JSON.
+     */
+    private static function importAssetFromBase64(array $assetEntry, int $entityId, string $prefix): ?string
+    {
+        $entityId = max(0, $entityId);
+        $rawData  = trim((string)($assetEntry['data'] ?? ''));
+        if ($rawData === '') {
+            return null;
+        }
+
+        // Accepte aussi un éventuel préfixe data URI "data:image/...;base64,..."
+        if (preg_match('/^data:image\/[a-z0-9.+-]+;base64,(.+)$/is', $rawData, $m)) {
+            $rawData = $m[1];
+        }
+
+        $binary = base64_decode($rawData, true);
+        if (!is_string($binary) || $binary === '') {
+            return null;
+        }
+
+        $detectedMime = self::detectValidatedImageMime($binary);
+        if ($detectedMime === null) {
+            return null;
+        }
+
+        $safeExt   = self::ALLOWED_MIME_TO_EXT[$detectedMime];
+        $uploadDir = Plugin::getPhpDir('cdspbranding') . '/public/img/';
+        if (!is_dir($uploadDir) && !@mkdir($uploadDir, 0755, true) && !is_dir($uploadDir)) {
+            return null;
+        }
+
+        $safePrefix = preg_replace('/[^a-z0-9_]/', '', strtolower($prefix));
+        $filename   = sprintf('ent_%d_%s.%s', $entityId, $safePrefix, $safeExt);
+        $target     = $uploadDir . $filename;
+
+        if (@file_put_contents($target, $binary, LOCK_EX) === false) {
+            return null;
+        }
+
+        @chmod($target, 0644);
+        foreach (self::ALLOWED_IMAGE_EXTS as $otherExt) {
+            if ($otherExt !== $safeExt) {
+                $oldFile = $uploadDir . sprintf('ent_%d_%s.%s', $entityId, $safePrefix, $otherExt);
+                if (is_file($oldFile)) {
+                    @unlink($oldFile);
+                }
+            }
+        }
+
+        return 'img/' . $filename . '?v=' . time();
+    }
+
+    public static function exportConfigJson(int $entityId, bool $includeAssets = true): string
     {
         $resolved = self::resolveForEntity($entityId);
         $export   = [
@@ -766,6 +888,17 @@ class PluginCdspbrandingConfig extends CommonDBTM
             'quicklinks_visibility' => (string)($resolved['quicklinks_visibility'] ?? 'both'),
             'links'                 => self::normalizeLinks($resolved['links'] ?? []),
         ];
+
+        if ($includeAssets) {
+            $assets = [];
+            foreach (['logo_banner_path', 'logo_banner_dark_path', 'logo_login_path', 'logo_login_dark_path'] as $assetKey) {
+                $encoded = self::encodeAssetForExport($resolved[$assetKey] ?? null);
+                if ($encoded !== null) {
+                    $assets[$assetKey] = $encoded;
+                }
+            }
+            $export['assets'] = $assets;
+        }
 
         return (string)json_encode($export, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
@@ -805,21 +938,36 @@ class PluginCdspbrandingConfig extends CommonDBTM
             $globalVis = 'both';
         }
 
-        $bannerLight = array_key_exists('logo_banner_path', $src)
-            ? self::sanitizeAssetPath($src['logo_banner_path'], $existing['logo_banner_path'] ?? null)
-            : ($existing['logo_banner_path'] ?? null);
-        $bannerDark  = array_key_exists('logo_banner_dark_path', $src)
-            ? self::sanitizeAssetPath($src['logo_banner_dark_path'], $existing['logo_banner_dark_path'] ?? null)
-            : ($existing['logo_banner_dark_path'] ?? null);
-        $loginLight  = array_key_exists('logo_login_path', $src)
-            ? self::sanitizeAssetPath($src['logo_login_path'], $existing['logo_login_path'] ?? null)
-            : ($existing['logo_login_path'] ?? null);
-        $loginDark   = array_key_exists('logo_login_dark_path', $src)
-            ? self::sanitizeAssetPath($src['logo_login_dark_path'], $existing['logo_login_dark_path'] ?? null)
-            : ($existing['logo_login_dark_path'] ?? null);
-        $faviconPath = array_key_exists('favicon_path', $src)
-            ? self::sanitizeAssetPath($src['favicon_path'], $bannerDark)
-            : ($existing['favicon_path'] ?? $bannerDark);
+        $embeddedAssets = (isset($src['assets']) && is_array($src['assets'])) ? $src['assets'] : [];
+        $assetSlots     = [
+            'logo_banner_path'      => 'banner_light',
+            'logo_banner_dark_path' => 'banner_dark',
+            'logo_login_path'       => 'login_light',
+            'logo_login_dark_path'  => 'login_dark',
+        ];
+        $resolvedAssets = [];
+        foreach ($assetSlots as $col => $prefix) {
+            $restored = null;
+            if (isset($embeddedAssets[$col]) && is_array($embeddedAssets[$col])) {
+                $restored = self::importAssetFromBase64($embeddedAssets[$col], $targetEntityId, $prefix);
+            }
+            if ($restored !== null) {
+                $resolvedAssets[$col] = $restored;
+            } elseif (array_key_exists($col, $src)) {
+                $resolvedAssets[$col] = self::sanitizeAssetPath($src[$col], $existing[$col] ?? null);
+            } else {
+                $resolvedAssets[$col] = $existing[$col] ?? null;
+            }
+        }
+
+        $bannerLight = $resolvedAssets['logo_banner_path'];
+        $bannerDark  = $resolvedAssets['logo_banner_dark_path'];
+        $loginLight  = $resolvedAssets['logo_login_path'];
+        $loginDark   = $resolvedAssets['logo_login_dark_path'];
+        $faviconPath = ($bannerDark ?: $bannerLight)
+            ?: (array_key_exists('favicon_path', $src)
+                ? self::sanitizeAssetPath($src['favicon_path'], $existing['favicon_path'] ?? null)
+                : ($existing['favicon_path'] ?? null));
 
         $rawLinks = $src['links'] ?? ($src['links_json'] ?? null);
         $links    = ($rawLinks !== null) ? self::normalizeLinks($rawLinks) : self::normalizeLinks($existing['links_json'] ?? null);
@@ -866,7 +1014,7 @@ class PluginCdspbrandingConfig extends CommonDBTM
                 'entities_options'         => self::getEntitiesOptions(),
                 'config'                   => $resolvedConfig,
                 'default_page_title'       => self::getDefaultPageTitle(),
-                'exported_config_json'     => self::exportConfigJson($entityId),
+                'exported_config_json'     => self::exportConfigJson($entityId, false),
                 'available_icons'          => self::getAvailableIcons(),
                 'available_link_types'     => self::getAvailableLinkTypes(),
                 'available_visibilities'   => self::getAvailableVisibilities(),
