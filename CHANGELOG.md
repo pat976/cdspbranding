@@ -6,6 +6,14 @@ Le format s'appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ## [Non publié]
 
+## [0.7.3] - 2026-12-17
+
+### Ajouté
+- Aperçu temps réel enrichi du **favicon** et du **titre d'onglet** dans la carte *Aperçu en direct des visuels* : rendu canvas 64×64 sur la couleur principale détectée du thème GLPI dès la sélection d'un logo bandeau local, vignette agrandie 32×32 + pastille couleur, affichage en direct du titre connecté et du titre de la page de connexion, et mise à jour immédiate de l'onglet navigateur courant (`document.title` et `<link rel="icon">`).
+
+### Corrigé
+- Synchronisation automatique du favicon de l'aperçu en direct avec le favicon dynamique généré par `public/js/cdsp.js.php` selon la palette réelle du thème GLPI.
+
 ## [0.7.2] - 2026-12-17
 
 ### Ajouté
@@ -86,7 +94,8 @@ Le format s'appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 ### Modifié
 - Évolutions de la configuration (`inc/config.class.php`, `front/config.php`, `templates/config.html.twig`), du hook (`hook.php`) et des assets (`public/css/cdsp.css.php`, `public/js/cdsp.js.php`) pour GLPI `>= 12.0.0`.
 
-[Non publié]: https://github.com/pat976/cdspbranding/compare/v0.7.2...HEAD
+[Non publié]: https://github.com/pat976/cdspbranding/compare/v0.7.3...HEAD
+[0.7.3]: https://github.com/pat976/cdspbranding/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/pat976/cdspbranding/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/pat976/cdspbranding/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/pat976/cdspbranding/compare/v0.6.1...v0.7.0

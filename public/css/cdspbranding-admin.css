@@ -288,6 +288,15 @@
   object-fit: contain;
 }
 
+.cdspb-page .cdspb-color-dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  vertical-align: -1px;
+}
+
 /* Aperçu bandeau GLPI & menu déroulant Liens rapides */
 .cdspb-page .cdspb-preview-bar {
   border-radius: 6px;

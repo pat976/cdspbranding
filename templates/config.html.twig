@@ -262,8 +262,8 @@
                         <div class="card-body small">
                             <div class="row g-3 align-items-start">
                                 <div class="col-md-4">
-                                    <div class="text-secondary fw-semibold mb-1">Onglet du navigateur</div>
-                                    <div class="cdspb-browser-strip is-light-stage" id="cdsp-preview-browser-strip">
+                                    <div class="text-secondary fw-semibold mb-1">Onglet du navigateur &amp; Favicon</div>
+                                    <div class="cdspb-browser-strip is-light-stage mb-2" id="cdsp-preview-browser-strip">
                                         <div class="cdspb-browser-tab">
                                             <span class="cdspb-favicon-chip" id="cdsp-preview-tab-favicon" style="background-color: {{ glpi_primary_hex }};">
                                                 {% if favicon_preview_url %}
@@ -275,6 +275,28 @@
                                             <span class="text-truncate" id="cdsp-preview-tab-title">
                                                 {{ (config.enable_page_title and config.page_title|default('')|trim != '') ? ('Tickets - ' ~ config.page_title|trim) : 'Tickets - GLPI' }}
                                             </span>
+                                        </div>
+                                    </div>
+                                    <div class="cdspb-subbox border rounded p-2 d-flex align-items-center gap-2">
+                                        <span class="cdspb-favicon-chip cdspb-favicon-chip-lg flex-shrink-0" id="cdsp-preview-favicon-lg" style="background-color: {{ glpi_primary_hex }};">
+                                            {% if favicon_preview_url %}
+                                                <img src="{{ favicon_preview_url }}" alt="Favicon">
+                                            {% else %}
+                                                G
+                                            {% endif %}
+                                        </span>
+                                        <div class="min-w-0 lh-sm">
+                                            <div class="text-truncate">
+                                                <span class="text-secondary">Titre :</span>
+                                                <strong id="cdsp-preview-title-status">{{ (config.enable_page_title and config.page_title|default('')|trim != '') ? config.page_title|trim : 'Natif GLPI' }}</strong>
+                                            </div>
+                                            <div class="text-secondary text-truncate" style="font-size: 0.74rem;" id="cdsp-preview-login-title">
+                                                Connexion : {{ (config.enable_page_title and config.page_title|default('')|trim != '') ? ('Authentification - ' ~ config.page_title|trim) : 'Authentification - GLPI' }}
+                                            </div>
+                                            <div class="text-secondary text-truncate" style="font-size: 0.74rem;" id="cdsp-preview-favicon-meta">
+                                                <span class="cdspb-color-dot me-1" id="cdsp-preview-primary-dot" style="background-color: {{ glpi_primary_hex }};"></span>
+                                                <span id="cdsp-preview-favicon-source">{{ favicon_preview_url ? 'Favicon personnalisé' : 'Favicon GLPI natif' }}</span>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -611,6 +633,7 @@
 
     let previewInterface = 'central';
     let previewVisualTheme = null;
+    let generatedLocalFaviconUrl = '';
     const localLogoPreviews = {};
 
     function getAppRoot() {
@@ -704,6 +727,111 @@
         return app.getAttribute('data-' + slot) || '';
     }
 
+    function detectPreviewPrimaryHex() {
+        const app = getAppRoot();
+        const fallback = (app?.getAttribute('data-primary-hex') || '#273656').toUpperCase();
+        const toHex = (val) => {
+            if (!val) return null;
+            const v = val.trim();
+            if (!v || v === 'transparent') return null;
+            if (/^#[0-9A-Fa-f]{6}$/.test(v)) return v.toUpperCase();
+            try {
+                const c = document.createElement('canvas');
+                c.width = 1;
+                c.height = 1;
+                const ctx = c.getContext('2d');
+                if (!ctx) return null;
+                ctx.fillStyle = '#010203';
+                ctx.fillStyle = v;
+                ctx.fillRect(0, 0, 1, 1);
+                const d = ctx.getImageData(0, 0, 1, 1).data;
+                if (d[3] <= 12) return null;
+                const h = (n) => n.toString(16).padStart(2, '0').toUpperCase();
+                return '#' + h(d[0]) + h(d[1]) + h(d[2]);
+            } catch (e) {
+                return null;
+            }
+        };
+        for (const el of [document.documentElement, document.body].filter(Boolean)) {
+            const st = window.getComputedStyle(el);
+            for (const vName of ['--glpi-mainmenu-bg', '--tblr-navbar-bg', '--tblr-primary', '--bs-primary']) {
+                const hex = toHex(st.getPropertyValue(vName));
+                if (hex && hex !== '#FFFFFF' && hex !== '#000000') return hex;
+            }
+        }
+        return fallback;
+    }
+
+    function applyFaviconChipContent(container, src, bgHex, imgId) {
+        if (!container) return;
+        if (bgHex) container.style.backgroundColor = bgHex;
+        container.textContent = '';
+        if (src) {
+            const img = document.createElement('img');
+            if (imgId) img.id = imgId;
+            img.src = src;
+            img.alt = 'Favicon';
+            container.appendChild(img);
+        } else {
+            container.textContent = 'G';
+        }
+    }
+
+    function updateBrowserTabLiveTitle() {
+        const enableTitle = Boolean(document.getElementById('cdsp-enable-page-title')?.checked);
+        const rawTitle = (document.getElementById('cdsp-page-title-input')?.value || '').trim();
+        const baseTitle = window.__cdspOriginalGlpiTitle || document.title || '';
+        if (!window.__cdspOriginalGlpiTitle && baseTitle) {
+            window.__cdspOriginalGlpiTitle = baseTitle;
+        }
+        if (enableTitle && rawTitle !== '') {
+            document.title = /\bGLPI\b/i.test(baseTitle)
+                ? baseTitle.replace(/\bGLPI\b/gi, rawTitle)
+                : (baseTitle ? `${baseTitle} - ${rawTitle}` : rawTitle);
+        } else if (baseTitle) {
+            document.title = baseTitle;
+        }
+    }
+
+    function updateBrowserTabLiveFavicon(dataUrl) {
+        if (!dataUrl) return;
+        document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]').forEach((el) => {
+            el.type = 'image/png';
+            el.href = dataUrl;
+        });
+    }
+
+    function buildLocalCanvasFavicon(logoSrc, primaryHex, onDone) {
+        const img = new Image();
+        img.onload = function () {
+            try {
+                const size = 64;
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = primaryHex;
+                ctx.fillRect(0, 0, size, size);
+
+                const pad = 8;
+                const ratio = Math.min(
+                    (size - pad * 2) / (img.naturalWidth || size),
+                    (size - pad * 2) / (img.naturalHeight || size)
+                );
+                const dw = Math.max(1, Math.round((img.naturalWidth || size) * ratio));
+                const dh = Math.max(1, Math.round((img.naturalHeight || size) * ratio));
+                ctx.drawImage(img, Math.round((size - dw) / 2), Math.round((size - dh) / 2), dw, dh);
+                onDone(canvas.toDataURL('image/png'));
+            } catch (err) {
+                onDone(logoSrc);
+            }
+        };
+        img.onerror = function () {
+            onDone(logoSrc);
+        };
+        img.src = logoSrc;
+    }
+
     function renderVisualPreviews() {
         const app = getAppRoot();
         if (!app) return;
@@ -716,9 +844,19 @@
 
         const enableTitle = Boolean(document.getElementById('cdsp-enable-page-title')?.checked);
         const rawTitle = (document.getElementById('cdsp-page-title-input')?.value || '').trim();
+        const hasCustomTitle = enableTitle && rawTitle !== '';
+
         const tabTitleEl = document.getElementById('cdsp-preview-tab-title');
         if (tabTitleEl) {
-            tabTitleEl.textContent = (enableTitle && rawTitle !== '') ? ('Tickets - ' + rawTitle) : 'Tickets - GLPI';
+            tabTitleEl.textContent = hasCustomTitle ? ('Tickets - ' + rawTitle) : 'Tickets - GLPI';
+        }
+        const titleStatusEl = document.getElementById('cdsp-preview-title-status');
+        if (titleStatusEl) {
+            titleStatusEl.textContent = hasCustomTitle ? rawTitle : 'Natif GLPI';
+        }
+        const loginTitleEl = document.getElementById('cdsp-preview-login-title');
+        if (loginTitleEl) {
+            loginTitleEl.textContent = 'Connexion : ' + (hasCustomTitle ? ('Authentification - ' + rawTitle) : 'Authentification - GLPI');
         }
 
         const browserStrip = document.getElementById('cdsp-preview-browser-strip');
@@ -783,20 +921,27 @@
             }
         }
 
-        const favSrc = localLogoPreviews['banner-dark']
-            || localLogoPreviews['banner-light']
+        const primaryHex = detectPreviewPrimaryHex();
+        const dotEl = document.getElementById('cdsp-preview-primary-dot');
+        if (dotEl) dotEl.style.backgroundColor = primaryHex;
+
+        const liveDomFavicon = document.getElementById('cdsp-favicon-preview')?.getAttribute('src') || '';
+        const favSrc = generatedLocalFaviconUrl
+            || liveDomFavicon
             || app.getAttribute('data-favicon')
             || '';
-        const tabFav = document.getElementById('cdsp-preview-tab-favicon');
-        if (tabFav) {
-            tabFav.textContent = '';
-            if (favSrc) {
-                const img = document.createElement('img');
-                img.src = favSrc;
-                img.alt = 'Favicon';
-                tabFav.appendChild(img);
+
+        applyFaviconChipContent(document.getElementById('cdsp-preview-tab-favicon'), favSrc, primaryHex, null);
+        applyFaviconChipContent(document.getElementById('cdsp-preview-favicon-lg'), favSrc, primaryHex, null);
+
+        const favSourceEl = document.getElementById('cdsp-preview-favicon-source');
+        if (favSourceEl) {
+            if (generatedLocalFaviconUrl) {
+                favSourceEl.textContent = 'Aperçu local (' + primaryHex + ') — non enregistré';
+            } else if (favSrc) {
+                favSourceEl.textContent = 'Logo bandeau (' + primaryHex + ')';
             } else {
-                tabFav.textContent = 'G';
+                favSourceEl.textContent = 'Favicon GLPI natif';
             }
         }
     }
@@ -1113,6 +1258,7 @@
     function initConfigUi() {
         const app = getAppRoot();
         if (!app) return;
+        generatedLocalFaviconUrl = '';
         Object.keys(localLogoPreviews).forEach((k) => { delete localLogoPreviews[k]; });
         let savedTab = 'visuals';
         try {
@@ -1122,6 +1268,15 @@
         syncEnabledStateUI();
         renderVisualPreviews();
         renderQuicklinksPreview();
+
+        const favImg = document.getElementById('cdsp-favicon-preview');
+        if (favImg && typeof MutationObserver !== 'undefined') {
+            new MutationObserver(function () {
+                if (!generatedLocalFaviconUrl) {
+                    renderVisualPreviews();
+                }
+            }).observe(favImg, { attributes: true, attributeFilter: ['src'] });
+        }
     }
 
     if (!window.__cdspBrandingConfigBound) {
@@ -1130,6 +1285,7 @@
         document.addEventListener('input', function (e) {
             if (!e.target || !getAppRoot()) return;
             if (e.target.id === 'cdsp-page-title-input') {
+                updateBrowserTabLiveTitle();
                 renderVisualPreviews();
                 return;
             }
@@ -1158,19 +1314,24 @@
                             swatch.appendChild(img);
                         }
                         if (slot === 'banner-dark' || slot === 'banner-light') {
-                            const chip = document.getElementById('cdsp-favicon-chip');
-                            const lbl = document.getElementById('cdsp-favicon-label');
-                            if (chip) {
-                                chip.textContent = '';
-                                const fimg = document.createElement('img');
-                                fimg.id = 'cdsp-favicon-preview';
-                                fimg.src = ev.target.result;
-                                fimg.alt = 'Favicon';
-                                chip.appendChild(fimg);
-                            }
-                            if (lbl) lbl.textContent = 'Aperçu local (enregistrer pour générer)';
+                            const primaryHex = detectPreviewPrimaryHex();
+                            const favLogoSource = localLogoPreviews['banner-dark'] || localLogoPreviews['banner-light'];
+                            buildLocalCanvasFavicon(favLogoSource, primaryHex, function (renderedFavicon) {
+                                generatedLocalFaviconUrl = renderedFavicon;
+                                applyFaviconChipContent(
+                                    document.getElementById('cdsp-favicon-chip'),
+                                    renderedFavicon,
+                                    primaryHex,
+                                    'cdsp-favicon-preview'
+                                );
+                                const lbl = document.getElementById('cdsp-favicon-label');
+                                if (lbl) lbl.textContent = 'Aperçu local (enregistrer pour appliquer)';
+                                updateBrowserTabLiveFavicon(renderedFavicon);
+                                renderVisualPreviews();
+                            });
+                        } else {
+                            renderVisualPreviews();
                         }
-                        renderVisualPreviews();
                     };
                     reader.readAsDataURL(file);
                 }
@@ -1206,19 +1367,8 @@
 
             if (e.target.id === 'cdsp-enable-page-title') {
                 const row = document.getElementById('cdsp-page-title-row');
-                const input = document.getElementById('cdsp-page-title-input');
-                const baseTitle = window.__cdspOriginalGlpiTitle || document.title || '';
                 if (row) row.style.display = e.target.checked ? '' : 'none';
-                if (e.target.checked) {
-                    const val = (input && input.value.trim() !== '') ? input.value.trim() : defaultPageTitle;
-                    if (val) {
-                        document.title = /\bGLPI\b/i.test(baseTitle)
-                            ? baseTitle.replace(/\bGLPI\b/gi, val)
-                            : (baseTitle ? `${baseTitle} - ${val}` : val);
-                    }
-                } else {
-                    document.title = baseTitle;
-                }
+                updateBrowserTabLiveTitle();
                 renderVisualPreviews();
                 return;
             }
@@ -1339,6 +1489,7 @@
                 if (input) {
                     input.value = defaultPageTitle;
                     input.focus();
+                    updateBrowserTabLiveTitle();
                     renderVisualPreviews();
                 }
                 return;
