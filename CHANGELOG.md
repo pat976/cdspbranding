@@ -6,6 +6,15 @@ Le format s'appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ## [Non publié]
 
+## [0.7.1] - 2026-12-17
+
+### Corrigé
+- Passage en pleine largeur du tableau *Liens rapides* avec largeurs minimales dédiées (`min-width: 260px` sur le champ URL, `175px` sur le libellé) afin d'éviter l'écrasement du champ URL sur les écrans standards.
+
+### Modifié
+- Déplacement du bouton *Rétablir les visuels GLPI* dans l'onglet *Visuels* (sous le bloc Favicon).
+- Réorganisation de l'onglet *Liens rapides* : bloc dédié en tête pour l'« Affichage global du menu », barre d'ajout directement au-dessus du tableau pleine largeur, et carte *Aperçu en direct du menu* placée sous le tableau.
+
 ## [0.7.0] - 2026-12-17
 
 ### Ajouté
@@ -68,7 +77,8 @@ Le format s'appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 ### Modifié
 - Évolutions de la configuration (`inc/config.class.php`, `front/config.php`, `templates/config.html.twig`), du hook (`hook.php`) et des assets (`public/css/cdsp.css.php`, `public/js/cdsp.js.php`) pour GLPI `>= 12.0.0`.
 
-[Non publié]: https://github.com/pat976/cdspbranding/compare/v0.7.0...HEAD
+[Non publié]: https://github.com/pat976/cdspbranding/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/pat976/cdspbranding/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/pat976/cdspbranding/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/pat976/cdspbranding/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/pat976/cdspbranding/compare/v0.5.3...v0.6.0

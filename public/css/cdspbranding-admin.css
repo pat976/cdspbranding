@@ -287,3 +287,28 @@
   background-color: var(--tblr-bg-surface-secondary, rgba(98, 105, 118, 0.08));
   border: 1px solid var(--tblr-border-color, #dce1e7);
 }
+
+/* Largeurs minimales lisibles dans le tableau Liens rapides */
+.cdspb-page #cdsp-quicklinks-table .cdsp-type-select {
+  min-width: 115px;
+}
+
+.cdspb-page #cdsp-quicklinks-table .cdsp-visibility-select {
+  min-width: 155px;
+}
+
+.cdspb-page #cdsp-quicklinks-table .cdsp-icon-select {
+  min-width: 140px;
+}
+
+.cdspb-page #cdsp-quicklinks-table .cdsp-label-input {
+  min-width: 175px;
+}
+
+.cdspb-page #cdsp-quicklinks-table .cdsp-url-input {
+  min-width: 260px;
+}
+
+.cdspb-page .cdspb-ql-preview-box {
+  max-width: 380px;
+}

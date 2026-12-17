@@ -209,7 +209,7 @@
                                 </div>
                             </div>
 
-                            <div class="cdspb-subbox border rounded p-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                            <div class="cdspb-subbox border rounded p-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
                                 <div>
                                     <div class="fw-semibold small"><i class="ti ti-app-window me-1 text-primary"></i>Favicon généré automatiquement</div>
                                     <div class="text-secondary small">Généré à partir du logo bandeau sur un fond à la couleur principale du thème GLPI actif.</div>
@@ -226,6 +226,17 @@
                                         {{ favicon_preview_url ? 'Généré depuis le logo bandeau' : 'Favicon GLPI natif' }}
                                     </span>
                                 </div>
+                            </div>
+
+                            <div class="cdspb-subbox border rounded p-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                                <div>
+                                    <div class="fw-semibold small"><i class="ti ti-photo-off me-1 text-secondary"></i>Réinitialiser les visuels de cette entité</div>
+                                    <div class="text-secondary small">Supprime les logos personnalisés et rétablit les visuels GLPI natifs (après confirmation).</div>
+                                </div>
+                                <button type="submit" name="reset_default_visuals" value="1" class="cdspb-banner-btn cdspb-banner-btn-danger" data-cdsp-confirm="Supprimer les logos personnalisés et rétablir les visuels GLPI par défaut pour cette entité ?">
+                                    <i class="ti ti-photo-off"></i>
+                                    <span>Rétablir les visuels GLPI</span>
+                                </button>
                             </div>
                         </div>
 
@@ -300,146 +311,161 @@
                    ONGLET 2 : LIENS RAPIDES
                    ============================================================ #}
                 <div class="cdspb-cfg-pane d-none" data-cfg-pane="quicklinks" role="tabpanel">
-                    <div class="cdspb-subbox border rounded p-2 px-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
-                        <div class="d-flex flex-wrap align-items-center gap-2">
-                            <button type="button" id="cdsp-add-link-btn" class="cdspb-banner-btn">
-                                <i class="ti ti-plus text-primary"></i>
-                                <span>Ajouter un lien</span>
-                            </button>
-                            <button type="button" id="cdsp-add-header-btn" class="cdspb-banner-btn">
-                                <i class="ti ti-heading"></i>
-                                <span>Sous-groupe</span>
-                            </button>
-                            <button type="button" id="cdsp-add-divider-btn" class="cdspb-banner-btn">
-                                <i class="ti ti-separator"></i>
-                                <span>Séparateur</span>
-                            </button>
-                        </div>
-
-                        <div class="d-flex flex-wrap align-items-center gap-2">
-                            <label for="cdsp-global-ql-visibility" class="small fw-semibold text-secondary mb-0 text-nowrap">Affichage global :</label>
-                            <select name="quicklinks_visibility" id="cdsp-global-ql-visibility" class="form-select form-select-sm cdspb-select-sm" style="min-width: 250px;">
-                                {% set currentGlobalVis = config.quicklinks_visibility|default('both') %}
-                                {% for gkey, glabel in global_menu_visibilities %}
-                                    <option value="{{ gkey }}" {% if currentGlobalVis == gkey %}selected{% endif %}>{{ glabel }}</option>
-                                {% endfor %}
-                            </select>
+                    {# 1. Réglage global d'affichage du menu (bloc dédié en tête) #}
+                    <div class="cdspb-subbox border rounded p-3 mb-3">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-lg-7">
+                                <label for="cdsp-global-ql-visibility" class="form-label mb-1 fw-semibold">
+                                    <i class="ti ti-eye-check me-1 text-primary"></i>Affichage global du menu « Liens rapides »
+                                </label>
+                                <div class="text-secondary small">
+                                    Détermine sur quelle(s) interface(s) GLPI le menu déroulant est visible dans le bandeau. Ce réglage global prime sur la visibilité définie individuellement sur chaque ligne ci-dessous.
+                                </div>
+                            </div>
+                            <div class="col-lg-5">
+                                <select name="quicklinks_visibility" id="cdsp-global-ql-visibility" class="form-select form-select-sm cdspb-select-sm w-100">
+                                    {% set currentGlobalVis = config.quicklinks_visibility|default('both') %}
+                                    {% for gkey, glabel in global_menu_visibilities %}
+                                        <option value="{{ gkey }}" {% if currentGlobalVis == gkey %}selected{% endif %}>{{ glabel }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="row g-3 align-items-start">
-                        {# Tableau d'édition (8/12) #}
-                        <div class="col-xl-8">
-                            <div class="border rounded overflow-hidden">
-                                <div class="table-responsive">
-                                    <table class="table table-sm table-vcenter table-hover card-table small mb-0" id="cdsp-quicklinks-table">
-                                        <thead>
-                                            <tr>
-                                                <th style="width: 56px;">Actif</th>
-                                                <th style="width: 125px;">Type</th>
-                                                <th style="width: 155px;">Interface</th>
-                                                <th style="width: 60px;">Décaler</th>
-                                                <th style="width: 165px;">Icône</th>
-                                                <th style="width: 20%;">Libellé / Sous-groupe</th>
-                                                <th>URL du lien</th>
-                                                <th style="width: 102px;" class="text-end">Actions</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="cdsp-quicklinks-tbody">
-                                            {% for idx, item in config.links %}
-                                                {% set itemType = item.type|default('link') %}
-                                                {% set isIndented = item.indent|default(false) %}
-                                                {% set itemVis = item.visibility|default('both') %}
-                                                <tr class="cdsp-qlink-row" data-type="{{ itemType }}">
-                                                    <td>
-                                                        <label class="form-check form-switch mb-0">
-                                                            <input class="form-check-input cdsp-enabled-input" type="checkbox" name="quicklinks[{{ idx }}][enabled]" value="1" {% if item.enabled %}checked{% endif %}>
-                                                        </label>
-                                                    </td>
-                                                    <td>
-                                                        <select name="quicklinks[{{ idx }}][type]" class="form-select form-select-sm cdsp-type-select">
-                                                            {% for tkey, tlabel in available_link_types %}
-                                                                <option value="{{ tkey }}" {% if itemType == tkey %}selected{% endif %}>{{ tlabel }}</option>
-                                                            {% endfor %}
-                                                        </select>
-                                                    </td>
-                                                    <td>
-                                                        <select name="quicklinks[{{ idx }}][visibility]" class="form-select form-select-sm cdsp-visibility-select">
-                                                            {% for vkey, vlabel in available_visibilities %}
-                                                                <option value="{{ vkey }}" {% if itemVis == vkey %}selected{% endif %}>{{ vlabel }}</option>
-                                                            {% endfor %}
-                                                        </select>
-                                                    </td>
-                                                    <td>
-                                                        <label class="form-check form-switch mb-0 cdsp-indent-wrap" {% if itemType != 'link' %}style="display:none"{% endif %} title="Décaler sous la catégorie">
-                                                            <input class="form-check-input cdsp-indent-input" type="checkbox" name="quicklinks[{{ idx }}][indent]" value="1" {% if isIndented %}checked{% endif %}>
-                                                        </label>
-                                                    </td>
-                                                    <td>
-                                                        <div class="d-flex align-items-center gap-2 cdsp-icon-wrap" {% if itemType == 'divider' %}style="display:none!important"{% endif %}>
-                                                            <i class="ti {{ item.icon|default('ti-link') }} fs-3 cdsp-icon-preview"></i>
-                                                            <select name="quicklinks[{{ idx }}][icon]" class="form-select form-select-sm cdsp-icon-select">
-                                                                {% for ikey, ilabel in available_icons %}
-                                                                    <option value="{{ ikey }}" {% if item.icon == ikey %}selected{% endif %}>{{ ilabel }}</option>
-                                                                {% endfor %}
-                                                            </select>
-                                                        </div>
-                                                        <span class="text-secondary small cdsp-divider-hint" {% if itemType != 'divider' %}style="display:none"{% endif %}>Séparation</span>
-                                                    </td>
-                                                    <td>
-                                                        <div class="d-flex align-items-center gap-1">
-                                                            <span class="text-secondary cdsp-indent-badge" {% if not (itemType == 'link' and isIndented) %}style="display:none"{% endif %}>↳</span>
-                                                            <input type="text" name="quicklinks[{{ idx }}][label]" class="form-control form-control-sm cdsp-label-input" value="{{ item.label }}" placeholder="{% if itemType == 'header' %}Ex : Outils métier{% else %}Ex : Intranet{% endif %}" {% if itemType == 'divider' %}style="display:none"{% endif %}>
-                                                        </div>
-                                                    </td>
-                                                    <td>
-                                                        <input type="text" name="quicklinks[{{ idx }}][url]" class="form-control form-control-sm cdsp-url-input" value="{{ item.url }}" placeholder="https://... ou /chemin/interne" {% if itemType != 'link' %}style="display:none"{% endif %}>
-                                                    </td>
-                                                    <td class="text-end text-nowrap">
-                                                        <button type="button" class="btn btn-sm btn-ghost-secondary cdsp-move-up-btn" title="Monter">
-                                                            <i class="ti ti-arrow-up"></i>
-                                                        </button>
-                                                        <button type="button" class="btn btn-sm btn-ghost-secondary cdsp-move-down-btn" title="Descendre">
-                                                            <i class="ti ti-arrow-down"></i>
-                                                        </button>
-                                                        <button type="button" class="btn btn-sm btn-ghost-danger cdsp-remove-link-btn" title="Supprimer">
-                                                            <i class="ti ti-trash"></i>
-                                                        </button>
-                                                    </td>
-                                                </tr>
-                                            {% endfor %}
-                                        </tbody>
-                                    </table>
-                                </div>
+                    {# 2. Tableau d'édition en pleine largeur pour garder Libellé et URL pleinement lisibles #}
+                    <div class="border rounded overflow-hidden mb-3">
+                        <div class="px-3 py-2 cdspb-subbox border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <button type="button" id="cdsp-add-link-btn" class="cdspb-banner-btn">
+                                    <i class="ti ti-plus text-primary"></i>
+                                    <span>Ajouter un lien</span>
+                                </button>
+                                <button type="button" id="cdsp-add-header-btn" class="cdspb-banner-btn">
+                                    <i class="ti ti-heading"></i>
+                                    <span>Sous-groupe</span>
+                                </button>
+                                <button type="button" id="cdsp-add-divider-btn" class="cdspb-banner-btn">
+                                    <i class="ti ti-separator"></i>
+                                    <span>Séparateur</span>
+                                </button>
                             </div>
-                            <div class="form-hint mt-2">
-                                <i class="ti ti-info-circle me-1"></i>L’affichage global prime sur la visibilité individuelle de chaque lien. Les sous-groupes vides et séparateurs superflus sont automatiquement filtrés.
-                            </div>
+                            <span class="text-secondary small">
+                                <i class="ti ti-info-circle me-1"></i>Sous-groupes vides et séparateurs superflus masqués automatiquement
+                            </span>
                         </div>
 
-                        {# Aperçu temps réel du menu Liens rapides (4/12) #}
-                        <div class="col-xl-4 cdspb-sticky-preview">
-                            <div class="card">
-                                <div class="card-header py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                                    <h4 class="card-title mb-0 fs-4">
-                                        <i class="ti ti-layout-navbar me-2 text-primary"></i>Aperçu du menu
-                                    </h4>
-                                    <div class="d-flex gap-1">
-                                        <button type="button" class="cdspb-banner-btn active cdsp-preview-iface-btn" data-iface="central">Standard</button>
-                                        <button type="button" class="cdspb-banner-btn cdsp-preview-iface-btn" data-iface="helpdesk">Simplifiée</button>
-                                    </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-vcenter table-hover card-table small mb-0" id="cdsp-quicklinks-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 56px;">Actif</th>
+                                        <th style="width: 125px;">Type</th>
+                                        <th style="width: 165px;">Interface</th>
+                                        <th style="width: 60px;">Décaler</th>
+                                        <th style="width: 175px;">Icône</th>
+                                        <th style="width: 21%; min-width: 190px;">Libellé / Sous-groupe</th>
+                                        <th style="min-width: 280px;">URL du lien</th>
+                                        <th style="width: 102px;" class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cdsp-quicklinks-tbody">
+                                    {% for idx, item in config.links %}
+                                        {% set itemType = item.type|default('link') %}
+                                        {% set isIndented = item.indent|default(false) %}
+                                        {% set itemVis = item.visibility|default('both') %}
+                                        <tr class="cdsp-qlink-row" data-type="{{ itemType }}">
+                                            <td>
+                                                <label class="form-check form-switch mb-0">
+                                                    <input class="form-check-input cdsp-enabled-input" type="checkbox" name="quicklinks[{{ idx }}][enabled]" value="1" {% if item.enabled %}checked{% endif %}>
+                                                </label>
+                                            </td>
+                                            <td>
+                                                <select name="quicklinks[{{ idx }}][type]" class="form-select form-select-sm cdsp-type-select">
+                                                    {% for tkey, tlabel in available_link_types %}
+                                                        <option value="{{ tkey }}" {% if itemType == tkey %}selected{% endif %}>{{ tlabel }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <select name="quicklinks[{{ idx }}][visibility]" class="form-select form-select-sm cdsp-visibility-select">
+                                                    {% for vkey, vlabel in available_visibilities %}
+                                                        <option value="{{ vkey }}" {% if itemVis == vkey %}selected{% endif %}>{{ vlabel }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <label class="form-check form-switch mb-0 cdsp-indent-wrap" {% if itemType != 'link' %}style="display:none"{% endif %} title="Décaler sous la catégorie">
+                                                    <input class="form-check-input cdsp-indent-input" type="checkbox" name="quicklinks[{{ idx }}][indent]" value="1" {% if isIndented %}checked{% endif %}>
+                                                </label>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center gap-2 cdsp-icon-wrap" {% if itemType == 'divider' %}style="display:none!important"{% endif %}>
+                                                    <i class="ti {{ item.icon|default('ti-link') }} fs-3 cdsp-icon-preview"></i>
+                                                    <select name="quicklinks[{{ idx }}][icon]" class="form-select form-select-sm cdsp-icon-select">
+                                                        {% for ikey, ilabel in available_icons %}
+                                                            <option value="{{ ikey }}" {% if item.icon == ikey %}selected{% endif %}>{{ ilabel }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <span class="text-secondary small cdsp-divider-hint" {% if itemType != 'divider' %}style="display:none"{% endif %}>Séparation</span>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center gap-1">
+                                                    <span class="text-secondary cdsp-indent-badge" {% if not (itemType == 'link' and isIndented) %}style="display:none"{% endif %}>↳</span>
+                                                    <input type="text" name="quicklinks[{{ idx }}][label]" class="form-control form-control-sm cdsp-label-input" value="{{ item.label }}" placeholder="{% if itemType == 'header' %}Ex : Outils métier{% else %}Ex : Intranet{% endif %}" {% if itemType == 'divider' %}style="display:none"{% endif %}>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <input type="text" name="quicklinks[{{ idx }}][url]" class="form-control form-control-sm cdsp-url-input" value="{{ item.url }}" placeholder="https://... ou /chemin/interne" {% if itemType != 'link' %}style="display:none"{% endif %}>
+                                            </td>
+                                            <td class="text-end text-nowrap">
+                                                <button type="button" class="btn btn-sm btn-ghost-secondary cdsp-move-up-btn" title="Monter">
+                                                    <i class="ti ti-arrow-up"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-ghost-secondary cdsp-move-down-btn" title="Descendre">
+                                                    <i class="ti ti-arrow-down"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-ghost-danger cdsp-remove-link-btn" title="Supprimer">
+                                                    <i class="ti ti-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    {# 3. Aperçu en direct du menu déroulant Liens rapides #}
+                    <div class="card">
+                        <div class="card-header py-2 d-flex flex-column align-items-start gap-2">
+                            <h4 class="card-title mb-0 fs-4">
+                                <i class="ti ti-layout-navbar me-2 text-primary"></i>Aperçu en direct du menu « Liens rapides »
+                            </h4>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <span class="text-secondary small">Simuler l’interface :</span>
+                                <button type="button" class="cdspb-banner-btn active cdsp-preview-iface-btn" data-iface="central">
+                                    <i class="ti ti-tool"></i>
+                                    <span>Standard (technicien)</span>
+                                </button>
+                                <button type="button" class="cdspb-banner-btn cdsp-preview-iface-btn" data-iface="helpdesk">
+                                    <i class="ti ti-user"></i>
+                                    <span>Simplifiée (demandeur)</span>
+                                </button>
+                                <span class="badge bg-blue-lt text-blue ms-1" id="cdsp-ql-preview-count">0 lien(s)</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="cdspb-ql-preview-box">
+                                <div class="cdspb-preview-bar is-dark-bar d-flex align-items-center justify-content-between small">
+                                    <span class="d-inline-flex align-items-center gap-2 fw-medium">
+                                        <i class="ti ti-apps"></i>
+                                        <span>Liens rapides</span>
+                                        <i class="ti ti-chevron-down"></i>
+                                    </span>
                                 </div>
-                                <div class="card-body">
-                                    <div class="cdspb-preview-bar is-dark-bar d-flex align-items-center justify-content-between small">
-                                        <span class="d-inline-flex align-items-center gap-2 fw-medium">
-                                            <i class="ti ti-apps"></i>
-                                            <span>Liens rapides</span>
-                                            <i class="ti ti-chevron-down"></i>
-                                        </span>
-                                        <span class="badge bg-blue-lt text-blue" id="cdsp-ql-preview-count">0 lien(s)</span>
-                                    </div>
-                                    <div class="cdspb-ql-preview-menu" id="cdsp-ql-preview-menu"></div>
-                                </div>
+                                <div class="cdspb-ql-preview-menu" id="cdsp-ql-preview-menu"></div>
                             </div>
                         </div>
                     </div>
@@ -491,19 +517,15 @@
 
                             <div class="cdspb-subbox border rounded p-3">
                                 <div class="fw-semibold mb-2 pb-2 border-bottom">
-                                    <i class="ti ti-restore me-1 text-primary"></i>Réinitialisation ciblée
+                                    <i class="ti ti-restore me-1 text-primary"></i>Réinitialisation de l’héritage
                                 </div>
                                 <p class="text-secondary small mb-3">
-                                    Ces actions s’appliquent uniquement à l’entité actuellement sélectionnée, après confirmation.
+                                    Supprime la surcharge locale de cette entité afin qu’elle reprenne la configuration de son entité parente (ou rétablit l’état actif sur l’entité racine).
                                 </p>
                                 <div class="d-flex flex-wrap gap-2">
                                     <button type="submit" name="reset_inheritance" value="1" class="cdspb-banner-btn" data-cdsp-confirm="Réinitialiser l'héritage pour cette entité ?">
                                         <i class="ti ti-rotate-clockwise"></i>
                                         <span>Réinitialiser l’héritage</span>
-                                    </button>
-                                    <button type="submit" name="reset_default_visuals" value="1" class="cdspb-banner-btn cdspb-banner-btn-danger" data-cdsp-confirm="Supprimer les logos personnalisés et rétablir les visuels GLPI par défaut pour cette entité ?">
-                                        <i class="ti ti-photo-off"></i>
-                                        <span>Rétablir les visuels GLPI</span>
                                     </button>
                                 </div>
                             </div>

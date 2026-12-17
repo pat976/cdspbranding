@@ -2,7 +2,7 @@
 
 use Glpi\Http\Firewall;
 
-define('PLUGIN_CDSPBRANDING_VERSION', '0.7.0');
+define('PLUGIN_CDSPBRANDING_VERSION', '0.7.1');
 define('PLUGIN_CDSPBRANDING_MIN_GLPI', '12.0.0');
 define('PLUGIN_CDSPBRANDING_MIN_PHP', '8.2.0');
 
