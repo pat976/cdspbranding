@@ -59,10 +59,6 @@
                             {% endfor %}
                         </select>
                     </div>
-                    <button type="submit" name="export_json" value="1" class="cdspb-banner-btn">
-                        <i class="ti ti-download"></i>
-                        <span>Exporter JSON</span>
-                    </button>
                     <button type="button" id="cdsp-quick-toggle-enabled" class="cdspb-banner-btn">
                         <i class="ti ti-power"></i>
                         <span id="cdsp-quick-toggle-label">{{ config.is_enabled ? 'Désactiver sur l’entité' : 'Activer sur l’entité' }}</span>
@@ -97,122 +93,124 @@
                    ONGLET 1 : VISUELS
                    ============================================================ #}
                 <div class="cdspb-cfg-pane" data-cfg-pane="visuals" role="tabpanel">
-                    <div class="row g-3 align-items-start">
-                        {# Colonne gauche (8/12) : Titre d'onglet + grille 2x2 logos + favicon #}
-                        <div class="col-lg-8">
-                            <div class="cdspb-subbox border rounded p-3 mb-3">
-                                <label class="form-check form-switch m-0 d-flex align-items-center justify-content-between gap-3">
-                                    <span>
-                                        <strong class="d-block">Titre personnalisé de l’onglet navigateur</strong>
-                                        <span class="text-secondary small">Remplace « GLPI » dans le titre de l’onglet navigateur (page de connexion et interface connectée).</span>
-                                    </span>
-                                    <input class="form-check-input ms-0 flex-shrink-0" type="checkbox" name="enable_page_title" id="cdsp-enable-page-title" value="1" {% if config.enable_page_title %}checked{% endif %}>
-                                </label>
+                    {# 1. Titre personnalisé de l'onglet navigateur #}
+                    <div class="cdspb-subbox border rounded p-3 mb-3">
+                        <label class="form-check form-switch m-0 d-flex align-items-center justify-content-between gap-3">
+                            <span>
+                                <strong class="d-block">Titre personnalisé de l’onglet navigateur</strong>
+                                <span class="text-secondary small">Remplace « GLPI » dans le titre de l’onglet navigateur (page de connexion et interface connectée).</span>
+                            </span>
+                            <input class="form-check-input ms-0 flex-shrink-0" type="checkbox" name="enable_page_title" id="cdsp-enable-page-title" value="1" {% if config.enable_page_title %}checked{% endif %}>
+                        </label>
 
-                                <div id="cdsp-page-title-row" class="mt-3 pt-3 border-top" {% if not config.enable_page_title %}style="display:none"{% endif %}>
-                                    <div class="row g-2 align-items-end">
-                                        <div class="col-sm-8">
-                                            <label for="cdsp-page-title-input" class="form-label small fw-semibold mb-1">Titre affiché</label>
-                                            <div class="input-group input-group-sm">
-                                                <input type="text" name="page_title" id="cdsp-page-title-input" class="form-control form-control-sm" value="{{ config.page_title|default('') }}" placeholder="Ex : Mon organisation">
-                                                <button type="button" id="cdsp-reset-title-btn" class="btn btn-outline-secondary" title="Effacer le titre personnalisé">
-                                                    <i class="ti ti-rotate-clockwise"></i>
-                                                </button>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-4">
-                                            <div class="form-hint">Laissez vide pour conserver le titre natif de GLPI.</div>
-                                        </div>
+                        <div id="cdsp-page-title-row" class="mt-3 pt-3 border-top" {% if not config.enable_page_title %}style="display:none"{% endif %}>
+                            <div class="row g-2 align-items-end">
+                                <div class="col-sm-8 col-lg-6">
+                                    <label for="cdsp-page-title-input" class="form-label small fw-semibold mb-1">Titre affiché</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" name="page_title" id="cdsp-page-title-input" class="form-control form-control-sm" value="{{ config.page_title|default('') }}" placeholder="Ex : Mon organisation">
+                                        <button type="button" id="cdsp-reset-title-btn" class="btn btn-outline-secondary" title="Effacer le titre personnalisé">
+                                            <i class="ti ti-rotate-clockwise"></i>
+                                        </button>
                                     </div>
+                                </div>
+                                <div class="col-sm-4 col-lg-6">
+                                    <div class="form-hint">Laissez vide pour conserver le titre natif de GLPI.</div>
                                 </div>
                             </div>
+                        </div>
+                    </div>
 
-                            <div class="row g-3 mb-3">
-                                <div class="col-md-6">
-                                    <div class="cdspb-logo-slot">
-                                        <div class="d-flex justify-content-between align-items-center gap-2">
-                                            <span class="fw-semibold small">Logo bandeau (fond foncé)</span>
-                                            <span class="badge bg-secondary-lt">En-tête sombre</span>
-                                        </div>
-                                        <div class="cdspb-swatch-box is-dark" id="cdsp-swatch-banner-dark">
-                                            {% if banner_dark_preview_url %}
-                                                <img src="{{ banner_dark_preview_url }}" alt="Logo bandeau fond foncé">
-                                            {% else %}
-                                                <span class="small">Logo GLPI natif</span>
-                                            {% endif %}
-                                        </div>
-                                        <div>
-                                            <input type="file" name="logo_banner_dark_file" class="form-control form-control-sm cdsp-logo-input" data-preview-slot="banner-dark" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
-                                            <div class="form-hint">PNG, JPG ou WEBP (max 2 Mo).</div>
-                                        </div>
-                                    </div>
+                    {# 2. Grille 2x2 des 4 emplacements de logos #}
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="cdspb-logo-slot">
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                    <span class="fw-semibold small">Logo bandeau (fond foncé)</span>
+                                    <span class="badge bg-secondary-lt">En-tête sombre</span>
                                 </div>
-
-                                <div class="col-md-6">
-                                    <div class="cdspb-logo-slot">
-                                        <div class="d-flex justify-content-between align-items-center gap-2">
-                                            <span class="fw-semibold small">Logo bandeau (fond clair)</span>
-                                            <span class="badge bg-secondary-lt">En-tête clair</span>
-                                        </div>
-                                        <div class="cdspb-swatch-box is-light" id="cdsp-swatch-banner-light">
-                                            {% if banner_light_preview_url %}
-                                                <img src="{{ banner_light_preview_url }}" alt="Logo bandeau fond clair">
-                                            {% else %}
-                                                <span class="small">Logo GLPI natif</span>
-                                            {% endif %}
-                                        </div>
-                                        <div>
-                                            <input type="file" name="logo_banner_file" class="form-control form-control-sm cdsp-logo-input" data-preview-slot="banner-light" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
-                                            <div class="form-hint">PNG, JPG ou WEBP (max 2 Mo).</div>
-                                        </div>
-                                    </div>
+                                <div class="cdspb-swatch-box is-dark" id="cdsp-swatch-banner-dark">
+                                    {% if banner_dark_preview_url %}
+                                        <img src="{{ banner_dark_preview_url }}" alt="Logo bandeau fond foncé">
+                                    {% else %}
+                                        <span class="small">Logo GLPI natif</span>
+                                    {% endif %}
                                 </div>
-
-                                <div class="col-md-6">
-                                    <div class="cdspb-logo-slot">
-                                        <div class="d-flex justify-content-between align-items-center gap-2">
-                                            <span class="fw-semibold small">Logo connexion (fond clair)</span>
-                                            <span class="badge bg-secondary-lt">Login clair</span>
-                                        </div>
-                                        <div class="cdspb-swatch-box is-light" id="cdsp-swatch-login-light">
-                                            {% if login_light_preview_url %}
-                                                <img src="{{ login_light_preview_url }}" alt="Logo connexion fond clair">
-                                            {% else %}
-                                                <span class="small">Logo GLPI natif</span>
-                                            {% endif %}
-                                        </div>
-                                        <div>
-                                            <input type="file" name="logo_login_file" class="form-control form-control-sm cdsp-logo-input" data-preview-slot="login-light" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
-                                            <div class="form-hint">Affiché au-dessus du formulaire de connexion.</div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="cdspb-logo-slot">
-                                        <div class="d-flex justify-content-between align-items-center gap-2">
-                                            <span class="fw-semibold small">Logo connexion (fond foncé)</span>
-                                            <span class="badge bg-secondary-lt">Login sombre</span>
-                                        </div>
-                                        <div class="cdspb-swatch-box is-dark" id="cdsp-swatch-login-dark">
-                                            {% if login_dark_preview_url %}
-                                                <img src="{{ login_dark_preview_url }}" alt="Logo connexion fond foncé">
-                                            {% else %}
-                                                <span class="small">Logo GLPI natif</span>
-                                            {% endif %}
-                                        </div>
-                                        <div>
-                                            <input type="file" name="logo_login_dark_file" class="form-control form-control-sm cdsp-logo-input" data-preview-slot="login-dark" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
-                                            <div class="form-hint">Utilisé automatiquement en mode sombre.</div>
-                                        </div>
-                                    </div>
+                                <div>
+                                    <input type="file" name="logo_banner_dark_file" class="form-control form-control-sm cdsp-logo-input" data-preview-slot="banner-dark" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+                                    <div class="form-hint">PNG, JPG ou WEBP (max 2 Mo).</div>
                                 </div>
                             </div>
+                        </div>
 
-                            <div class="cdspb-subbox border rounded p-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div class="col-md-6">
+                            <div class="cdspb-logo-slot">
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                    <span class="fw-semibold small">Logo bandeau (fond clair)</span>
+                                    <span class="badge bg-secondary-lt">En-tête clair</span>
+                                </div>
+                                <div class="cdspb-swatch-box is-light" id="cdsp-swatch-banner-light">
+                                    {% if banner_light_preview_url %}
+                                        <img src="{{ banner_light_preview_url }}" alt="Logo bandeau fond clair">
+                                    {% else %}
+                                        <span class="small">Logo GLPI natif</span>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <input type="file" name="logo_banner_file" class="form-control form-control-sm cdsp-logo-input" data-preview-slot="banner-light" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+                                    <div class="form-hint">PNG, JPG ou WEBP (max 2 Mo).</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="cdspb-logo-slot">
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                    <span class="fw-semibold small">Logo connexion (fond clair)</span>
+                                    <span class="badge bg-secondary-lt">Login clair</span>
+                                </div>
+                                <div class="cdspb-swatch-box is-light" id="cdsp-swatch-login-light">
+                                    {% if login_light_preview_url %}
+                                        <img src="{{ login_light_preview_url }}" alt="Logo connexion fond clair">
+                                    {% else %}
+                                        <span class="small">Logo GLPI natif</span>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <input type="file" name="logo_login_file" class="form-control form-control-sm cdsp-logo-input" data-preview-slot="login-light" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+                                    <div class="form-hint">Affiché au-dessus du formulaire de connexion.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="cdspb-logo-slot">
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                    <span class="fw-semibold small">Logo connexion (fond foncé)</span>
+                                    <span class="badge bg-secondary-lt">Login sombre</span>
+                                </div>
+                                <div class="cdspb-swatch-box is-dark" id="cdsp-swatch-login-dark">
+                                    {% if login_dark_preview_url %}
+                                        <img src="{{ login_dark_preview_url }}" alt="Logo connexion fond foncé">
+                                    {% else %}
+                                        <span class="small">Logo GLPI natif</span>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <input type="file" name="logo_login_dark_file" class="form-control form-control-sm cdsp-logo-input" data-preview-slot="login-dark" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+                                    <div class="form-hint">Utilisé automatiquement en mode sombre.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {# 3. Favicon & Réinitialisation des visuels côte à côte #}
+                    <div class="row g-3 mb-3">
+                        <div class="col-lg-6">
+                            <div class="cdspb-subbox border rounded p-3 h-100 d-flex flex-wrap align-items-center justify-content-between gap-3">
                                 <div>
                                     <div class="fw-semibold small"><i class="ti ti-app-window me-1 text-primary"></i>Favicon généré automatiquement</div>
-                                    <div class="text-secondary small">Généré à partir du logo bandeau sur un fond à la couleur principale du thème GLPI actif.</div>
+                                    <div class="text-secondary small">Créé à partir du logo bandeau sur la couleur principale du thème GLPI.</div>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
                                     <span class="cdspb-favicon-chip cdspb-favicon-chip-lg" id="cdsp-favicon-chip" style="background-color: {{ glpi_primary_hex }};">
@@ -227,11 +225,13 @@
                                     </span>
                                 </div>
                             </div>
+                        </div>
 
-                            <div class="cdspb-subbox border rounded p-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div class="col-lg-6">
+                            <div class="cdspb-subbox border rounded p-3 h-100 d-flex flex-wrap align-items-center justify-content-between gap-3">
                                 <div>
                                     <div class="fw-semibold small"><i class="ti ti-photo-off me-1 text-secondary"></i>Réinitialiser les visuels de cette entité</div>
-                                    <div class="text-secondary small">Supprime les logos personnalisés et rétablit les visuels GLPI natifs (après confirmation).</div>
+                                    <div class="text-secondary small">Supprime les logos personnalisés et rétablit les visuels GLPI natifs.</div>
                                 </div>
                                 <button type="submit" name="reset_default_visuals" value="1" class="cdspb-banner-btn cdspb-banner-btn-danger" data-cdsp-confirm="Supprimer les logos personnalisés et rétablir les visuels GLPI par défaut pour cette entité ?">
                                     <i class="ti ti-photo-off"></i>
@@ -239,66 +239,76 @@
                                 </button>
                             </div>
                         </div>
+                    </div>
 
-                        {# Colonne droite (4/12) : Aperçu visuel en direct collant #}
-                        <div class="col-lg-4 cdspb-sticky-preview">
-                            <div class="card">
-                                <div class="card-header py-2 d-flex justify-content-between align-items-center gap-2">
-                                    <h4 class="card-title mb-0 fs-4">
-                                        <i class="ti ti-eye me-2 text-primary"></i>Aperçu en direct
-                                    </h4>
-                                    <span class="badge bg-blue-lt text-blue" id="cdsp-preview-theme-badge">Thème actif</span>
+                    {# 4. Aperçu visuel en direct en dessous (avec bascule Thème clair / Thème sombre) #}
+                    <div class="card">
+                        <div class="card-header py-2 d-flex flex-column align-items-start gap-2">
+                            <h4 class="card-title mb-0 fs-4">
+                                <i class="ti ti-eye me-2 text-primary"></i>Aperçu en direct des visuels
+                            </h4>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <span class="text-secondary small">Simuler le thème :</span>
+                                <button type="button" class="cdspb-banner-btn cdsp-preview-theme-btn" data-preview-theme="light">
+                                    <i class="ti ti-sun"></i>
+                                    <span>Thème clair</span>
+                                </button>
+                                <button type="button" class="cdspb-banner-btn cdsp-preview-theme-btn" data-preview-theme="dark">
+                                    <i class="ti ti-moon"></i>
+                                    <span>Thème sombre</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body small">
+                            <div class="row g-3 align-items-start">
+                                <div class="col-md-4">
+                                    <div class="text-secondary fw-semibold mb-1">Onglet du navigateur</div>
+                                    <div class="cdspb-browser-strip is-light-stage" id="cdsp-preview-browser-strip">
+                                        <div class="cdspb-browser-tab">
+                                            <span class="cdspb-favicon-chip" id="cdsp-preview-tab-favicon" style="background-color: {{ glpi_primary_hex }};">
+                                                {% if favicon_preview_url %}
+                                                    <img src="{{ favicon_preview_url }}" alt="Favicon">
+                                                {% else %}
+                                                    G
+                                                {% endif %}
+                                            </span>
+                                            <span class="text-truncate" id="cdsp-preview-tab-title">
+                                                {{ (config.enable_page_title and config.page_title|default('')|trim != '') ? ('Tickets - ' ~ config.page_title|trim) : 'Tickets - GLPI' }}
+                                            </span>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="card-body small d-flex flex-column gap-3">
-                                    <div>
-                                        <div class="text-secondary fw-semibold mb-1">Onglet du navigateur</div>
-                                        <div class="p-2 pb-0 rounded cdspb-subbox border">
-                                            <div class="cdspb-browser-tab">
-                                                <span class="cdspb-favicon-chip" id="cdsp-preview-tab-favicon" style="background-color: {{ glpi_primary_hex }};">
-                                                    {% if favicon_preview_url %}
-                                                        <img src="{{ favicon_preview_url }}" alt="Favicon">
-                                                    {% else %}
-                                                        G
-                                                    {% endif %}
-                                                </span>
-                                                <span class="text-truncate" id="cdsp-preview-tab-title">
-                                                    {{ (config.enable_page_title and config.page_title|default('')|trim != '') ? ('Tickets - ' ~ config.page_title|trim) : 'Tickets - GLPI' }}
-                                                </span>
-                                            </div>
+
+                                <div class="col-md-4">
+                                    <div class="text-secondary fw-semibold mb-1">Bandeau GLPI</div>
+                                    <div class="cdspb-preview-bar is-light-bar d-flex align-items-center justify-content-between" id="cdsp-preview-banner-bar">
+                                        <div class="d-flex align-items-center gap-2" id="cdsp-preview-banner-logo-slot">
+                                            {% if banner_light_preview_url %}
+                                                <img src="{{ banner_light_preview_url }}" alt="Bandeau" style="max-height: 24px; max-width: 130px; object-fit: contain;">
+                                            {% else %}
+                                                <span class="fw-bold">GLPI</span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="opacity-75" style="font-size: 0.76rem;">
+                                            <i class="ti ti-apps me-1"></i>Liens rapides
                                         </div>
                                     </div>
+                                </div>
 
-                                    <div>
-                                        <div class="text-secondary fw-semibold mb-1">Bandeau GLPI</div>
-                                        <div class="cdspb-preview-bar is-dark-bar d-flex align-items-center justify-content-between" id="cdsp-preview-banner-bar">
-                                            <div class="d-flex align-items-center gap-2" id="cdsp-preview-banner-logo-slot">
-                                                {% if banner_dark_preview_url %}
-                                                    <img src="{{ banner_dark_preview_url }}" alt="Bandeau" style="max-height: 24px; max-width: 130px; object-fit: contain;">
-                                                {% else %}
-                                                    <span class="fw-bold">GLPI</span>
-                                                {% endif %}
-                                            </div>
-                                            <div class="opacity-75" style="font-size: 0.76rem;">
-                                                <i class="ti ti-apps me-1"></i>Liens rapides
-                                            </div>
+                                <div class="col-md-4">
+                                    <div class="text-secondary fw-semibold mb-1">Écran de connexion</div>
+                                    <div class="cdspb-preview-login-stage is-light-stage text-center" id="cdsp-preview-login-stage">
+                                        <div class="mb-2 d-flex justify-content-center align-items-center" style="min-height: 44px;" id="cdsp-preview-login-logo-slot">
+                                            {% if login_light_preview_url %}
+                                                <img src="{{ login_light_preview_url }}" alt="Connexion" style="max-height: 42px; max-width: 170px; object-fit: contain;">
+                                            {% else %}
+                                                <span class="fw-bold fs-3 text-primary">GLPI</span>
+                                            {% endif %}
                                         </div>
-                                    </div>
-
-                                    <div>
-                                        <div class="text-secondary fw-semibold mb-1">Écran de connexion</div>
-                                        <div class="border rounded p-3 text-center cdspb-subbox">
-                                            <div class="mb-2 d-flex justify-content-center align-items-center" style="min-height: 44px;" id="cdsp-preview-login-logo-slot">
-                                                {% if login_light_preview_url %}
-                                                    <img src="{{ login_light_preview_url }}" alt="Connexion" style="max-height: 42px; max-width: 170px; object-fit: contain;">
-                                                {% else %}
-                                                    <span class="fw-bold fs-3 text-primary">GLPI</span>
-                                                {% endif %}
-                                            </div>
-                                            <div class="border rounded p-2 text-start cdspb-surface">
-                                                <div class="text-secondary mb-1" style="font-size: 0.7rem;">Identifiant</div>
-                                                <div class="cdspb-login-mock-bar mb-2"></div>
-                                                <div class="rounded text-center text-white py-1 bg-primary" style="font-size: 0.72rem; font-weight: 600;">Se connecter</div>
-                                            </div>
+                                        <div class="cdspb-preview-login-card text-start">
+                                            <div class="mb-1" style="font-size: 0.7rem;">Identifiant</div>
+                                            <div class="cdspb-login-mock-bar mb-2"></div>
+                                            <div class="rounded text-center text-white py-1 bg-primary" style="font-size: 0.72rem; font-weight: 600;">Se connecter</div>
                                         </div>
                                     </div>
                                 </div>
@@ -600,6 +610,7 @@
     const availableVis     = JSON.parse('{{ available_visibilities|json_encode|e('js') }}');
 
     let previewInterface = 'central';
+    let previewVisualTheme = null;
     const localLogoPreviews = {};
 
     function getAppRoot() {
@@ -697,11 +708,11 @@
         const app = getAppRoot();
         if (!app) return;
 
-        const dark = isDarkGlpiTheme();
-        const themeBadge = document.getElementById('cdsp-preview-theme-badge');
-        if (themeBadge) {
-            themeBadge.textContent = dark ? 'Thème sombre' : 'Thème clair';
-        }
+        const dark = (previewVisualTheme !== null) ? (previewVisualTheme === 'dark') : isDarkGlpiTheme();
+        app.querySelectorAll('.cdsp-preview-theme-btn').forEach((btn) => {
+            const btnDark = btn.getAttribute('data-preview-theme') === 'dark';
+            btn.classList.toggle('active', btnDark === dark);
+        });
 
         const enableTitle = Boolean(document.getElementById('cdsp-enable-page-title')?.checked);
         const rawTitle = (document.getElementById('cdsp-page-title-input')?.value || '').trim();
@@ -710,10 +721,22 @@
             tabTitleEl.textContent = (enableTitle && rawTitle !== '') ? ('Tickets - ' + rawTitle) : 'Tickets - GLPI';
         }
 
+        const browserStrip = document.getElementById('cdsp-preview-browser-strip');
+        if (browserStrip) {
+            browserStrip.classList.toggle('is-dark-stage', dark);
+            browserStrip.classList.toggle('is-light-stage', !dark);
+        }
+
         const bannerBar = document.getElementById('cdsp-preview-banner-bar');
         if (bannerBar) {
             bannerBar.classList.toggle('is-dark-bar', dark);
             bannerBar.classList.toggle('is-light-bar', !dark);
+        }
+
+        const loginStage = document.getElementById('cdsp-preview-login-stage');
+        if (loginStage) {
+            loginStage.classList.toggle('is-dark-stage', dark);
+            loginStage.classList.toggle('is-light-stage', !dark);
         }
 
         const bannerSrc = dark
@@ -1236,6 +1259,14 @@
             if (tabBtn) {
                 e.preventDefault();
                 applyActiveTab(tabBtn.getAttribute('data-cfg-tab') || 'visuals');
+                return;
+            }
+
+            const themeBtn = e.target.closest('.cdsp-preview-theme-btn');
+            if (themeBtn) {
+                e.preventDefault();
+                previewVisualTheme = themeBtn.getAttribute('data-preview-theme') === 'dark' ? 'dark' : 'light';
+                renderVisualPreviews();
                 return;
             }
 

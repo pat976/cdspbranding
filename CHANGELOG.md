@@ -6,6 +6,15 @@ Le format s'appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ## [Non publié]
 
+## [0.7.2] - 2026-12-17
+
+### Ajouté
+- Sélecteur interactif *Thème clair / Thème sombre* dans la carte *Aperçu en direct des visuels* pour prévisualiser les variantes claires et foncées (onglet navigateur, bandeau GLPI et écran de connexion) indépendamment du thème actif de la session.
+
+### Modifié
+- Suppression du bouton redondant *Exporter JSON* dans le bandeau d'en-tête (conservé dans l'onglet *Héritage & Export JSON* ; le bandeau conserve le sélecteur d'entité et le bouton d'activation/désactivation).
+- Déplacement de la carte *Aperçu en direct des visuels* en pleine largeur sous la grille des logos (sur 3 colonnes : onglet, bandeau, connexion) par cohérence avec l'onglet *Liens rapides*.
+
 ## [0.7.1] - 2026-12-17
 
 ### Corrigé
@@ -77,7 +86,8 @@ Le format s'appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 ### Modifié
 - Évolutions de la configuration (`inc/config.class.php`, `front/config.php`, `templates/config.html.twig`), du hook (`hook.php`) et des assets (`public/css/cdsp.css.php`, `public/js/cdsp.js.php`) pour GLPI `>= 12.0.0`.
 
-[Non publié]: https://github.com/pat976/cdspbranding/compare/v0.7.1...HEAD
+[Non publié]: https://github.com/pat976/cdspbranding/compare/v0.7.2...HEAD
+[0.7.2]: https://github.com/pat976/cdspbranding/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/pat976/cdspbranding/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/pat976/cdspbranding/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/pat976/cdspbranding/compare/v0.6.0...v0.6.1
