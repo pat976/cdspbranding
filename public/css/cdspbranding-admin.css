@@ -195,15 +195,15 @@
 }
 
 .cdspb-page .cdspb-browser-tab.is-light-tab {
-  background-color: #ffffff;
-  border-color: #cbd5e1;
-  color: #1e293b;
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
 }
 
 .cdspb-page .cdspb-browser-tab.is-dark-tab {
-  background-color: #1b2434;
-  border-color: #2c394e;
-  color: #e2e8f0;
+  background-color: #1b2434 !important;
+  border-color: #2c394e !important;
+  color: #e2e8f0 !important;
 }
 
 .cdspb-page .cdspb-preview-login-stage {

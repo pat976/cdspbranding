@@ -1116,10 +1116,15 @@ class PluginCdspbrandingConfig extends CommonDBTM
         $entityId = max(0, $entityId);
         $existing = self::getRawRowForEntity($entityId);
 
-        $logoBannerLight = self::handleUpload($files['logo_banner_file'] ?? [], $entityId, 'banner_light', $existing['logo_banner_path'] ?? null);
-        $logoBannerDark  = self::handleUpload($files['logo_banner_dark_file'] ?? [], $entityId, 'banner_dark', $existing['logo_banner_dark_path'] ?? null);
-        $logoLoginLight  = self::handleUpload($files['logo_login_file'] ?? [], $entityId, 'login_light', $existing['logo_login_path'] ?? null);
-        $logoLoginDark   = self::handleUpload($files['logo_login_dark_file'] ?? [], $entityId, 'login_dark', $existing['logo_login_dark_path'] ?? null);
+        $currBannerLight = !empty($post['clear_logo_banner_light']) ? null : ($existing['logo_banner_path'] ?? null);
+        $currBannerDark  = !empty($post['clear_logo_banner_dark']) ? null : ($existing['logo_banner_dark_path'] ?? null);
+        $currLoginLight  = !empty($post['clear_logo_login_light']) ? null : ($existing['logo_login_path'] ?? null);
+        $currLoginDark   = !empty($post['clear_logo_login_dark']) ? null : ($existing['logo_login_dark_path'] ?? null);
+
+        $logoBannerLight = self::handleUpload($files['logo_banner_file'] ?? [], $entityId, 'banner_light', $currBannerLight);
+        $logoBannerDark  = self::handleUpload($files['logo_banner_dark_file'] ?? [], $entityId, 'banner_dark', $currBannerDark);
+        $logoLoginLight  = self::handleUpload($files['logo_login_file'] ?? [], $entityId, 'login_light', $currLoginLight);
+        $logoLoginDark   = self::handleUpload($files['logo_login_dark_file'] ?? [], $entityId, 'login_dark', $currLoginDark);
 
         $pageTitle = trim((string)($post['page_title'] ?? ''));
 

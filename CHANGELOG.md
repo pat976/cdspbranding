@@ -6,6 +6,18 @@ Le format s'appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ## [Non publié]
 
+## [0.7.4] - 2026-12-17
+
+### Ajouté
+- Réinitialisation individuelle de chaque logo (`↻` en bout de champ fichier, comme pour le titre d'onglet) prise en compte en aperçu direct et côté serveur dans `PluginCdspbrandingConfig::saveForEntity()`, en complément du bouton global *Rétablir tous les visuels GLPI*.
+
+### Modifié
+- Compactage du bloc *Titre personnalisé de l'onglet* sur une seule ligne horizontale (switch, champ de saisie en lecture seule quand désactivé pour préserver la valeur, bouton `↻` et aide concise).
+- Uniformisation des libellés, badges (*Thème sombre* à gauche, *Thème clair* à droite) et textes d'aide sur les 4 cartes de logos.
+
+### Corrigé
+- Application fiable du thème sombre/clair sur le fond de l'onglet navigateur simulé (`.cdspb-browser-tab.is-dark-tab` / `.is-light-tab`) sans assombrir la zone environnante.
+
 ## [0.7.3] - 2026-12-17
 
 ### Ajouté
@@ -96,7 +108,8 @@ Le format s'appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 ### Modifié
 - Évolutions de la configuration (`inc/config.class.php`, `front/config.php`, `templates/config.html.twig`), du hook (`hook.php`) et des assets (`public/css/cdsp.css.php`, `public/js/cdsp.js.php`) pour GLPI `>= 12.0.0`.
 
-[Non publié]: https://github.com/pat976/cdspbranding/compare/v0.7.3...HEAD
+[Non publié]: https://github.com/pat976/cdspbranding/compare/v0.7.4...HEAD
+[0.7.4]: https://github.com/pat976/cdspbranding/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/pat976/cdspbranding/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/pat976/cdspbranding/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/pat976/cdspbranding/compare/v0.7.0...v0.7.1

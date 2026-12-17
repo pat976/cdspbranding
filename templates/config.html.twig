@@ -93,41 +93,31 @@
                    ONGLET 1 : VISUELS
                    ============================================================ #}
                 <div class="cdspb-cfg-pane" data-cfg-pane="visuals" role="tabpanel">
-                    {# 1. Titre personnalisé de l'onglet navigateur #}
-                    <div class="cdspb-subbox border rounded p-3 mb-3">
-                        <label class="form-check form-switch m-0 d-flex align-items-center justify-content-between gap-3">
-                            <span>
-                                <strong class="d-block">Titre personnalisé de l’onglet navigateur</strong>
-                                <span class="text-secondary small">Remplace « GLPI » dans le titre de l’onglet navigateur (page de connexion et interface connectée).</span>
-                            </span>
-                            <input class="form-check-input ms-0 flex-shrink-0" type="checkbox" name="enable_page_title" id="cdsp-enable-page-title" value="1" {% if config.enable_page_title %}checked{% endif %}>
+                    {# 1. Titre personnalisé de l'onglet navigateur (ligne compacte unique) #}
+                    <div class="cdspb-subbox border rounded px-3 py-2 mb-3 d-flex flex-wrap align-items-center gap-3">
+                        <label class="form-check form-switch mb-0 d-inline-flex align-items-center gap-2 text-nowrap">
+                            <input class="form-check-input m-0" type="checkbox" name="enable_page_title" id="cdsp-enable-page-title" value="1" {% if config.enable_page_title %}checked{% endif %}>
+                            <span class="form-check-label fw-semibold small">Titre personnalisé de l’onglet</span>
                         </label>
 
-                        <div id="cdsp-page-title-row" class="mt-3 pt-3 border-top" {% if not config.enable_page_title %}style="display:none"{% endif %}>
-                            <div class="row g-2 align-items-end">
-                                <div class="col-sm-8 col-lg-6">
-                                    <label for="cdsp-page-title-input" class="form-label small fw-semibold mb-1">Titre affiché</label>
-                                    <div class="input-group input-group-sm">
-                                        <input type="text" name="page_title" id="cdsp-page-title-input" class="form-control form-control-sm" value="{{ config.page_title|default('') }}" placeholder="Ex : Mon organisation">
-                                        <button type="button" id="cdsp-reset-title-btn" class="btn btn-outline-secondary" title="Effacer le titre personnalisé">
-                                            <i class="ti ti-rotate-clockwise"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="col-sm-4 col-lg-6">
-                                    <div class="form-hint">Laissez vide pour conserver le titre natif de GLPI.</div>
-                                </div>
+                        <div id="cdsp-page-title-row" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1" {% if not config.enable_page_title %}style="opacity: 0.55;"{% endif %}>
+                            <div class="input-group input-group-sm" style="max-width: 320px;">
+                                <input type="text" name="page_title" id="cdsp-page-title-input" class="form-control form-control-sm" value="{{ config.page_title|default('') }}" placeholder="Ex : Portail CDS-P" {% if not config.enable_page_title %}readonly{% endif %}>
+                                <button type="button" id="cdsp-reset-title-btn" class="btn btn-outline-secondary" title="Effacer le titre personnalisé" {% if not config.enable_page_title %}disabled{% endif %}>
+                                    <i class="ti ti-rotate-clockwise"></i>
+                                </button>
                             </div>
+                            <span class="text-secondary small">Remplace « GLPI » dans l’onglet navigateur (laisser vide = natif).</span>
                         </div>
                     </div>
 
-                    {# 2. Grille 2x2 des 4 emplacements de logos #}
+                    {# 2. Grille 2x2 des 4 logos (colonne gauche = thème sombre / colonne droite = thème clair) #}
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <div class="cdspb-logo-slot">
                                 <div class="d-flex justify-content-between align-items-center gap-2">
                                     <span class="fw-semibold small">Logo bandeau (fond foncé)</span>
-                                    <span class="badge bg-secondary-lt">En-tête sombre</span>
+                                    <span class="badge bg-secondary-lt">Thème sombre</span>
                                 </div>
                                 <div class="cdspb-swatch-box is-dark" id="cdsp-swatch-banner-dark">
                                     {% if banner_dark_preview_url %}
@@ -137,8 +127,14 @@
                                     {% endif %}
                                 </div>
                                 <div>
-                                    <input type="file" name="logo_banner_dark_file" class="form-control form-control-sm cdsp-logo-input" data-preview-slot="banner-dark" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
-                                    <div class="form-hint">PNG, JPG ou WEBP (max 2 Mo).</div>
+                                    <div class="input-group input-group-sm">
+                                        <input type="file" name="logo_banner_dark_file" id="cdsp-file-banner-dark" class="form-control form-control-sm cdsp-logo-input" data-preview-slot="banner-dark" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+                                        <button type="button" class="btn btn-outline-secondary cdsp-reset-logo-btn" data-reset-slot="banner-dark" title="Rétablir le logo GLPI natif pour cet emplacement">
+                                            <i class="ti ti-rotate-clockwise"></i>
+                                        </button>
+                                    </div>
+                                    <input type="hidden" name="clear_logo_banner_dark" id="cdsp-clear-banner-dark" value="0">
+                                    <div class="form-hint">Bandeau supérieur en thème sombre · PNG, JPG ou WEBP (max 2 Mo).</div>
                                 </div>
                             </div>
                         </div>
@@ -147,7 +143,7 @@
                             <div class="cdspb-logo-slot">
                                 <div class="d-flex justify-content-between align-items-center gap-2">
                                     <span class="fw-semibold small">Logo bandeau (fond clair)</span>
-                                    <span class="badge bg-secondary-lt">En-tête clair</span>
+                                    <span class="badge bg-secondary-lt">Thème clair</span>
                                 </div>
                                 <div class="cdspb-swatch-box is-light" id="cdsp-swatch-banner-light">
                                     {% if banner_light_preview_url %}
@@ -157,28 +153,14 @@
                                     {% endif %}
                                 </div>
                                 <div>
-                                    <input type="file" name="logo_banner_file" class="form-control form-control-sm cdsp-logo-input" data-preview-slot="banner-light" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
-                                    <div class="form-hint">PNG, JPG ou WEBP (max 2 Mo).</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="cdspb-logo-slot">
-                                <div class="d-flex justify-content-between align-items-center gap-2">
-                                    <span class="fw-semibold small">Logo connexion (fond clair)</span>
-                                    <span class="badge bg-secondary-lt">Login clair</span>
-                                </div>
-                                <div class="cdspb-swatch-box is-light" id="cdsp-swatch-login-light">
-                                    {% if login_light_preview_url %}
-                                        <img src="{{ login_light_preview_url }}" alt="Logo connexion fond clair">
-                                    {% else %}
-                                        <span class="small">Logo GLPI natif</span>
-                                    {% endif %}
-                                </div>
-                                <div>
-                                    <input type="file" name="logo_login_file" class="form-control form-control-sm cdsp-logo-input" data-preview-slot="login-light" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
-                                    <div class="form-hint">Affiché au-dessus du formulaire de connexion.</div>
+                                    <div class="input-group input-group-sm">
+                                        <input type="file" name="logo_banner_file" id="cdsp-file-banner-light" class="form-control form-control-sm cdsp-logo-input" data-preview-slot="banner-light" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+                                        <button type="button" class="btn btn-outline-secondary cdsp-reset-logo-btn" data-reset-slot="banner-light" title="Rétablir le logo GLPI natif pour cet emplacement">
+                                            <i class="ti ti-rotate-clockwise"></i>
+                                        </button>
+                                    </div>
+                                    <input type="hidden" name="clear_logo_banner_light" id="cdsp-clear-banner-light" value="0">
+                                    <div class="form-hint">Bandeau supérieur en thème clair · PNG, JPG ou WEBP (max 2 Mo).</div>
                                 </div>
                             </div>
                         </div>
@@ -187,7 +169,7 @@
                             <div class="cdspb-logo-slot">
                                 <div class="d-flex justify-content-between align-items-center gap-2">
                                     <span class="fw-semibold small">Logo connexion (fond foncé)</span>
-                                    <span class="badge bg-secondary-lt">Login sombre</span>
+                                    <span class="badge bg-secondary-lt">Thème sombre</span>
                                 </div>
                                 <div class="cdspb-swatch-box is-dark" id="cdsp-swatch-login-dark">
                                     {% if login_dark_preview_url %}
@@ -197,14 +179,46 @@
                                     {% endif %}
                                 </div>
                                 <div>
-                                    <input type="file" name="logo_login_dark_file" class="form-control form-control-sm cdsp-logo-input" data-preview-slot="login-dark" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
-                                    <div class="form-hint">Utilisé automatiquement en mode sombre.</div>
+                                    <div class="input-group input-group-sm">
+                                        <input type="file" name="logo_login_dark_file" id="cdsp-file-login-dark" class="form-control form-control-sm cdsp-logo-input" data-preview-slot="login-dark" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+                                        <button type="button" class="btn btn-outline-secondary cdsp-reset-logo-btn" data-reset-slot="login-dark" title="Rétablir le logo GLPI natif pour cet emplacement">
+                                            <i class="ti ti-rotate-clockwise"></i>
+                                        </button>
+                                    </div>
+                                    <input type="hidden" name="clear_logo_login_dark" id="cdsp-clear-login-dark" value="0">
+                                    <div class="form-hint">Page de connexion en thème sombre · PNG, JPG ou WEBP (max 2 Mo).</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="cdspb-logo-slot">
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                    <span class="fw-semibold small">Logo connexion (fond clair)</span>
+                                    <span class="badge bg-secondary-lt">Thème clair</span>
+                                </div>
+                                <div class="cdspb-swatch-box is-light" id="cdsp-swatch-login-light">
+                                    {% if login_light_preview_url %}
+                                        <img src="{{ login_light_preview_url }}" alt="Logo connexion fond clair">
+                                    {% else %}
+                                        <span class="small">Logo GLPI natif</span>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <div class="input-group input-group-sm">
+                                        <input type="file" name="logo_login_file" id="cdsp-file-login-light" class="form-control form-control-sm cdsp-logo-input" data-preview-slot="login-light" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+                                        <button type="button" class="btn btn-outline-secondary cdsp-reset-logo-btn" data-reset-slot="login-light" title="Rétablir le logo GLPI natif pour cet emplacement">
+                                            <i class="ti ti-rotate-clockwise"></i>
+                                        </button>
+                                    </div>
+                                    <input type="hidden" name="clear_logo_login_light" id="cdsp-clear-login-light" value="0">
+                                    <div class="form-hint">Page de connexion en thème clair · PNG, JPG ou WEBP (max 2 Mo).</div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    {# 3. Barre compacte Favicon + action Rétablir les visuels GLPI #}
+                    {# 3. Barre compacte Favicon + réinitialisation globale des 4 logos #}
                     <div class="cdspb-subbox border rounded px-3 py-2 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
                         <div class="d-flex align-items-center gap-3">
                             <span class="cdspb-favicon-chip cdspb-favicon-chip-lg flex-shrink-0" id="cdsp-favicon-chip" style="background-color: {{ glpi_primary_hex }};">
@@ -221,9 +235,9 @@
                                 </div>
                             </div>
                         </div>
-                        <button type="submit" name="reset_default_visuals" value="1" class="cdspb-banner-btn cdspb-banner-btn-danger" data-cdsp-confirm="Supprimer les logos personnalisés et rétablir les visuels GLPI par défaut pour cette entité ?">
+                        <button type="submit" name="reset_default_visuals" value="1" class="cdspb-banner-btn cdspb-banner-btn-danger" data-cdsp-confirm="Supprimer tous les logos personnalisés et rétablir les visuels GLPI par défaut pour cette entité ?">
                             <i class="ti ti-photo-off"></i>
-                            <span>Rétablir les visuels GLPI</span>
+                            <span>Rétablir tous les visuels GLPI</span>
                         </button>
                     </div>
 
@@ -621,6 +635,7 @@
     let previewVisualTheme = null;
     let generatedLocalFaviconUrl = '';
     const localLogoPreviews = {};
+    const clearedLogoSlots = {};
 
     function getAppRoot() {
         return document.getElementById('cdsp-branding-app');
@@ -707,6 +722,7 @@
 
     /* 3. Aperçu visuel en direct (Onglet Visuels) */
     function getLogoSrc(slot) {
+        if (clearedLogoSlots[slot]) return '';
         if (localLogoPreviews[slot]) return localLogoPreviews[slot];
         const app = getAppRoot();
         if (!app) return '';
@@ -911,23 +927,23 @@
         const dotEl = document.getElementById('cdsp-preview-primary-dot');
         if (dotEl) dotEl.style.backgroundColor = primaryHex;
 
+        const hasAnyBanner = Boolean(getLogoSrc('banner-dark') || getLogoSrc('banner-light'));
         const liveDomFavicon = document.getElementById('cdsp-favicon-preview')?.getAttribute('src') || '';
-        const favSrc = generatedLocalFaviconUrl
-            || liveDomFavicon
-            || app.getAttribute('data-favicon')
-            || '';
+        const favSrc = !hasAnyBanner
+            ? ''
+            : (generatedLocalFaviconUrl || liveDomFavicon || app.getAttribute('data-favicon') || '');
 
         applyFaviconChipContent(document.getElementById('cdsp-preview-tab-favicon'), favSrc, primaryHex, null);
         applyFaviconChipContent(document.getElementById('cdsp-preview-favicon-lg'), favSrc, primaryHex, null);
 
         const favSourceEl = document.getElementById('cdsp-preview-favicon-source');
         if (favSourceEl) {
-            if (generatedLocalFaviconUrl) {
-                favSourceEl.textContent = 'Aperçu local (' + primaryHex + ') — non enregistré';
-            } else if (favSrc) {
-                favSourceEl.textContent = 'Logo bandeau (' + primaryHex + ')';
-            } else {
+            if (!hasAnyBanner) {
                 favSourceEl.textContent = 'Favicon GLPI natif';
+            } else if (generatedLocalFaviconUrl) {
+                favSourceEl.textContent = 'Aperçu local (' + primaryHex + ') — non enregistré';
+            } else {
+                favSourceEl.textContent = 'Logo bandeau (' + primaryHex + ')';
             }
         }
     }
@@ -1241,11 +1257,33 @@
         }
     }
 
+    function refreshBannerFaviconFromCurrentState() {
+        const primaryHex = detectPreviewPrimaryHex();
+        const remainingBanner = getLogoSrc('banner-dark') || getLogoSrc('banner-light');
+        const chip = document.getElementById('cdsp-favicon-chip');
+        const lbl = document.getElementById('cdsp-favicon-label');
+        if (!remainingBanner) {
+            generatedLocalFaviconUrl = '';
+            applyFaviconChipContent(chip, '', primaryHex, null);
+            if (lbl) lbl.textContent = 'Favicon GLPI natif (enregistrer pour appliquer).';
+            renderVisualPreviews();
+            return;
+        }
+        buildLocalCanvasFavicon(remainingBanner, primaryHex, function (renderedFavicon) {
+            generatedLocalFaviconUrl = renderedFavicon;
+            applyFaviconChipContent(chip, renderedFavicon, primaryHex, 'cdsp-favicon-preview');
+            if (lbl) lbl.textContent = 'Aperçu local (enregistrer pour appliquer).';
+            updateBrowserTabLiveFavicon(renderedFavicon);
+            renderVisualPreviews();
+        });
+    }
+
     function initConfigUi() {
         const app = getAppRoot();
         if (!app) return;
         generatedLocalFaviconUrl = '';
         Object.keys(localLogoPreviews).forEach((k) => { delete localLogoPreviews[k]; });
+        Object.keys(clearedLogoSlots).forEach((k) => { delete clearedLogoSlots[k]; });
         let savedTab = 'visuals';
         try {
             savedTab = window.localStorage.getItem(TAB_STORAGE_KEY) || 'visuals';
@@ -1291,6 +1329,9 @@
                     reader.onload = function (ev) {
                         if (typeof ev.target?.result !== 'string') return;
                         localLogoPreviews[slot] = ev.target.result;
+                        clearedLogoSlots[slot] = false;
+                        const clearInput = document.getElementById('cdsp-clear-' + slot);
+                        if (clearInput) clearInput.value = '0';
                         const swatch = document.getElementById('cdsp-swatch-' + slot);
                         if (swatch) {
                             swatch.textContent = '';
@@ -1300,21 +1341,7 @@
                             swatch.appendChild(img);
                         }
                         if (slot === 'banner-dark' || slot === 'banner-light') {
-                            const primaryHex = detectPreviewPrimaryHex();
-                            const favLogoSource = localLogoPreviews['banner-dark'] || localLogoPreviews['banner-light'];
-                            buildLocalCanvasFavicon(favLogoSource, primaryHex, function (renderedFavicon) {
-                                generatedLocalFaviconUrl = renderedFavicon;
-                                applyFaviconChipContent(
-                                    document.getElementById('cdsp-favicon-chip'),
-                                    renderedFavicon,
-                                    primaryHex,
-                                    'cdsp-favicon-preview'
-                                );
-                                const lbl = document.getElementById('cdsp-favicon-label');
-                                if (lbl) lbl.textContent = 'Aperçu local (enregistrer pour appliquer)';
-                                updateBrowserTabLiveFavicon(renderedFavicon);
-                                renderVisualPreviews();
-                            });
+                            refreshBannerFaviconFromCurrentState();
                         } else {
                             renderVisualPreviews();
                         }
@@ -1353,7 +1380,12 @@
 
             if (e.target.id === 'cdsp-enable-page-title') {
                 const row = document.getElementById('cdsp-page-title-row');
-                if (row) row.style.display = e.target.checked ? '' : 'none';
+                const input = document.getElementById('cdsp-page-title-input');
+                const resetBtn = document.getElementById('cdsp-reset-title-btn');
+                const enabled = Boolean(e.target.checked);
+                if (row) row.style.opacity = enabled ? '' : '0.55';
+                if (input) input.readOnly = !enabled;
+                if (resetBtn) resetBtn.disabled = !enabled;
                 updateBrowserTabLiveTitle();
                 renderVisualPreviews();
                 return;
@@ -1465,6 +1497,33 @@
                 } else {
                     copyTextFallback(txt);
                     onCopied();
+                }
+                return;
+            }
+
+            const resetLogoBtn = e.target.closest('.cdsp-reset-logo-btn');
+            if (resetLogoBtn) {
+                e.preventDefault();
+                const slot = resetLogoBtn.getAttribute('data-reset-slot');
+                if (!slot) return;
+                delete localLogoPreviews[slot];
+                clearedLogoSlots[slot] = true;
+                const fileInp = document.getElementById('cdsp-file-' + slot);
+                if (fileInp) fileInp.value = '';
+                const clearInp = document.getElementById('cdsp-clear-' + slot);
+                if (clearInp) clearInp.value = '1';
+                const swatch = document.getElementById('cdsp-swatch-' + slot);
+                if (swatch) {
+                    swatch.textContent = '';
+                    const sp = document.createElement('span');
+                    sp.className = 'small';
+                    sp.textContent = 'Logo GLPI natif (enregistrer pour appliquer)';
+                    swatch.appendChild(sp);
+                }
+                if (slot === 'banner-dark' || slot === 'banner-light') {
+                    refreshBannerFaviconFromCurrentState();
+                } else {
+                    renderVisualPreviews();
                 }
                 return;
             }
