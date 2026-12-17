@@ -2,7 +2,7 @@
 
 use Glpi\Http\Firewall;
 
-define('PLUGIN_CDSPBRANDING_VERSION', '0.6.1');
+define('PLUGIN_CDSPBRANDING_VERSION', '0.7.0');
 define('PLUGIN_CDSPBRANDING_MIN_GLPI', '12.0.0');
 define('PLUGIN_CDSPBRANDING_MIN_PHP', '8.2.0');
 
@@ -38,6 +38,7 @@ function plugin_init_cdspbranding(): void
     }
 
     $PLUGIN_HOOKS['display_login']['cdspbranding']    = 'plugin_cdspbranding_display_login';
+    $PLUGIN_HOOKS['add_css']['cdspbranding'][]        = 'css/cdspbranding-admin.css';
     $PLUGIN_HOOKS['add_css']['cdspbranding'][]        = 'css/cdsp.css.php';
     $PLUGIN_HOOKS['add_javascript']['cdspbranding'][] = 'js/cdsp.js.php';
 }

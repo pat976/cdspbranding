@@ -1,343 +1,566 @@
-<div class="container-fluid py-3" id="cdsp-branding-app">
+<div class="container-fluid py-3 cdspb-page" id="cdsp-branding-app"
+     data-banner-dark="{{ banner_dark_preview_url|e('html_attr') }}"
+     data-banner-light="{{ banner_light_preview_url|e('html_attr') }}"
+     data-login-light="{{ login_light_preview_url|e('html_attr') }}"
+     data-login-dark="{{ login_dark_preview_url|e('html_attr') }}"
+     data-favicon="{{ favicon_preview_url|e('html_attr') }}"
+     data-primary-hex="{{ glpi_primary_hex|e('html_attr') }}"
+     data-entity-label="{{ selected_entity_label|e('html_attr') }}">
     <form action="{{ form_action }}" method="post" enctype="multipart/form-data" id="cdsp-branding-form">
         <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
 
-        <div class="card shadow-sm mb-3">
-            <div class="card-body py-2 d-flex align-items-center gap-3">
-                <i class="ti ti-brand-github fs-2 text-secondary"></i>
-                <div>
-                    <div class="fw-semibold small">Version du plugin</div>
-                    <div class="d-flex align-items-center gap-2 text-muted small">
-                        <span>Version installée</span>
-                        <span class="badge bg-blue-lt text-blue px-2 py-1 d-inline-flex align-items-center gap-1 fw-medium">
-                            <i class="ti ti-package"></i>
-                            <span>v{{ plugin_version }}</span>
-                        </span>
+        {# 1. Bandeau d'en-tête unifié GLPI 12 / Tabler (aligné sur cdspai) #}
+        <div class="card mb-3">
+            <div class="card-body py-2 d-flex flex-column align-items-start gap-2">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="avatar avatar-md bg-primary-lt text-primary">
+                        <i class="ti ti-palette fs-2"></i>
+                    </span>
+                    <div>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <h3 class="mb-0">CDSP Branding</h3>
+                            <span class="badge bg-blue-lt text-blue">v{{ plugin_version }}</span>
+                            {% if config.is_enabled %}
+                                <span id="cdsp-banner-enabled-badge" class="badge bg-green-lt text-green">
+                                    <i class="ti ti-check me-1"></i>Personnalisation active
+                                </span>
+                            {% else %}
+                                <span id="cdsp-banner-enabled-badge" class="badge bg-yellow-lt text-yellow">
+                                    <i class="ti ti-power me-1"></i>Personnalisation désactivée
+                                </span>
+                            {% endif %}
+                            {% if config.inheritance_status == 'custom' %}
+                                <span id="cdsp-banner-inherit-badge" class="badge bg-azure-lt text-azure">
+                                    <i class="ti ti-adjustments me-1"></i>Configuration personnalisée
+                                </span>
+                            {% elseif config.inheritance_status == 'inherited' %}
+                                <span id="cdsp-banner-inherit-badge" class="badge bg-secondary-lt text-secondary">
+                                    <i class="ti ti-git-branch me-1"></i>Hérité ({{ config.inherited_from_name }})
+                                </span>
+                            {% else %}
+                                <span id="cdsp-banner-inherit-badge" class="badge bg-secondary-lt">
+                                    <i class="ti ti-circle-dashed me-1"></i>Par défaut
+                                </span>
+                            {% endif %}
+                        </div>
+                        <div class="text-secondary small">
+                            Identité visuelle (logos clair/sombre, favicon, titre d’onglet), liens rapides et héritage multi-entités
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <div class="card mb-3 shadow-sm">
-            <div class="card-body py-2">
-                <div class="row g-2 align-items-center mb-2 pb-2 border-bottom">
-                    <div class="col-auto d-flex align-items-center gap-2">
-                        <label for="cdsp-entity-select" class="form-label mb-0 fw-semibold small text-nowrap">Entité</label>
-                        <select name="entities_id" id="cdsp-entity-select" class="form-select form-select-sm" style="min-width: 260px;">
+                {# Actions et contexte alignés à gauche #}
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="d-inline-flex align-items-center gap-2">
+                        <label for="cdsp-entity-select" class="small fw-semibold text-secondary mb-0 text-nowrap">Entité :</label>
+                        <select name="entities_id" id="cdsp-entity-select" class="form-select form-select-sm cdspb-select-sm" style="min-width: 240px;">
                             {% for eid, elabel in entities_options %}
                                 <option value="{{ eid }}" {% if eid == selected_entity %}selected{% endif %}>{{ elabel }}</option>
                             {% endfor %}
                         </select>
                     </div>
-                    <div class="col ms-auto text-end">
-                        {% if config.inheritance_status == 'custom' %}
-                            <span class="badge bg-blue-lt text-blue"><i class="ti ti-check me-1"></i> Configuration personnalisée</span>
-                        {% elseif config.inheritance_status == 'inherited' %}
-                            <span class="badge bg-secondary-lt text-secondary"><i class="ti ti-git-branch me-1"></i> Hérité ({{ config.inherited_from_name }})</span>
-                        {% else %}
-                            <span class="badge bg-muted-lt">Par défaut</span>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="row g-3 align-items-center">
-                    <div class="col-auto">
-                        <label class="form-check form-switch mb-0">
-                            <input class="form-check-input" type="checkbox" name="is_enabled" value="1" {% if config.is_enabled %}checked{% endif %}>
-                            <span class="form-check-label">Activer la personnalisation</span>
-                        </label>
-                    </div>
-                    <div class="col-auto">
-                        <label class="form-check form-switch mb-0">
-                            <input class="form-check-input" type="checkbox" name="inherit_parent" value="1" {% if config.inherit_parent and selected_entity != 0 %}checked{% endif %} {% if selected_entity == 0 %}disabled{% endif %}>
-                            <span class="form-check-label">Hériter de l'entité parente</span>
-                        </label>
-                    </div>
-                    <div class="col-auto">
-                        <label class="form-check form-switch mb-0">
-                            <input class="form-check-input" type="checkbox" name="apply_to_children" value="1" {% if config.apply_to_children %}checked{% endif %}>
-                            <span class="form-check-label">Appliquer aux sous-entités</span>
-                        </label>
-                    </div>
-                    <div class="col-auto">
-                        <label class="form-check form-switch mb-0">
-                            <input class="form-check-input" type="checkbox" name="enable_page_title" id="cdsp-enable-page-title" value="1" {% if config.enable_page_title %}checked{% endif %}>
-                            <span class="form-check-label">Activer le titre personnalisé de l'onglet</span>
-                        </label>
-                    </div>
+                    <button type="submit" name="export_json" value="1" class="cdspb-banner-btn">
+                        <i class="ti ti-download"></i>
+                        <span>Exporter JSON</span>
+                    </button>
+                    <button type="button" id="cdsp-quick-toggle-enabled" class="cdspb-banner-btn">
+                        <i class="ti ti-power"></i>
+                        <span id="cdsp-quick-toggle-label">{{ config.is_enabled ? 'Désactiver sur l’entité' : 'Activer sur l’entité' }}</span>
+                    </button>
                 </div>
             </div>
         </div>
 
-        <div class="card shadow-sm mb-3">
-            <div class="card-body">
-                <h4 class="fw-bold mb-3">Identité visuelle (Fond clair &amp; fond foncé)</h4>
+        {# 2. Carte principale à onglets horizontaux dédiés (.cdspb-tabs, immunisés contre .nav-tabs) #}
+        <div class="card cdspb-command-card">
+            <div class="card-header cdspb-command-header d-flex flex-wrap align-items-end justify-content-between gap-2">
+                <div class="cdspb-tabs" role="tablist" aria-label="Rubriques de configuration CDSP Branding">
+                    <button type="button" class="cdspb-tab cdspb-cfg-tab active" data-cfg-tab="visuals" role="tab" aria-selected="true">
+                        <i class="ti ti-photo"></i>
+                        <span>Visuels</span>
+                    </button>
+                    <button type="button" class="cdspb-tab cdspb-cfg-tab" data-cfg-tab="quicklinks" role="tab" aria-selected="false">
+                        <i class="ti ti-apps"></i>
+                        <span>Liens rapides</span>
+                        <span class="badge bg-secondary-lt" id="cdsp-ql-tab-badge">{{ active_links_count }}</span>
+                    </button>
+                    <button type="button" class="cdspb-tab cdspb-cfg-tab" data-cfg-tab="inheritance" role="tab" aria-selected="false">
+                        <i class="ti ti-git-branch"></i>
+                        <span>Héritage &amp; Export JSON</span>
+                    </button>
+                </div>
+            </div>
 
-                <div class="mb-4 row align-items-center" id="cdsp-page-title-row" {% if not config.enable_page_title %}style="display:none"{% endif %}>
-                    <label for="cdsp-page-title-input" class="col-sm-3 col-form-label">Titre d'onglet</label>
-                    <div class="col-sm-6">
-                        <div class="input-group input-group-sm">
-                            <input type="text" name="page_title" id="cdsp-page-title-input" class="form-control form-control-sm" value="{{ config.page_title|default('') }}" placeholder="Ex : Mon organisation">
-                            <button type="button" id="cdsp-reset-title-btn" class="btn btn-outline-secondary" title="Effacer le titre personnalisé">
-                                <i class="ti ti-rotate-clockwise"></i>
+            <div class="card-body">
+
+                {# ============================================================
+                   ONGLET 1 : VISUELS
+                   ============================================================ #}
+                <div class="cdspb-cfg-pane" data-cfg-pane="visuals" role="tabpanel">
+                    <div class="row g-3 align-items-start">
+                        {# Colonne gauche (8/12) : Titre d'onglet + grille 2x2 logos + favicon #}
+                        <div class="col-lg-8">
+                            <div class="cdspb-subbox border rounded p-3 mb-3">
+                                <label class="form-check form-switch m-0 d-flex align-items-center justify-content-between gap-3">
+                                    <span>
+                                        <strong class="d-block">Titre personnalisé de l’onglet navigateur</strong>
+                                        <span class="text-secondary small">Remplace « GLPI » dans le titre de l’onglet navigateur (page de connexion et interface connectée).</span>
+                                    </span>
+                                    <input class="form-check-input ms-0 flex-shrink-0" type="checkbox" name="enable_page_title" id="cdsp-enable-page-title" value="1" {% if config.enable_page_title %}checked{% endif %}>
+                                </label>
+
+                                <div id="cdsp-page-title-row" class="mt-3 pt-3 border-top" {% if not config.enable_page_title %}style="display:none"{% endif %}>
+                                    <div class="row g-2 align-items-end">
+                                        <div class="col-sm-8">
+                                            <label for="cdsp-page-title-input" class="form-label small fw-semibold mb-1">Titre affiché</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" name="page_title" id="cdsp-page-title-input" class="form-control form-control-sm" value="{{ config.page_title|default('') }}" placeholder="Ex : Mon organisation">
+                                                <button type="button" id="cdsp-reset-title-btn" class="btn btn-outline-secondary" title="Effacer le titre personnalisé">
+                                                    <i class="ti ti-rotate-clockwise"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <div class="form-hint">Laissez vide pour conserver le titre natif de GLPI.</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <div class="cdspb-logo-slot">
+                                        <div class="d-flex justify-content-between align-items-center gap-2">
+                                            <span class="fw-semibold small">Logo bandeau (fond foncé)</span>
+                                            <span class="badge bg-secondary-lt">En-tête sombre</span>
+                                        </div>
+                                        <div class="cdspb-swatch-box is-dark" id="cdsp-swatch-banner-dark">
+                                            {% if banner_dark_preview_url %}
+                                                <img src="{{ banner_dark_preview_url }}" alt="Logo bandeau fond foncé">
+                                            {% else %}
+                                                <span class="small">Logo GLPI natif</span>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <input type="file" name="logo_banner_dark_file" class="form-control form-control-sm cdsp-logo-input" data-preview-slot="banner-dark" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+                                            <div class="form-hint">PNG, JPG ou WEBP (max 2 Mo).</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="cdspb-logo-slot">
+                                        <div class="d-flex justify-content-between align-items-center gap-2">
+                                            <span class="fw-semibold small">Logo bandeau (fond clair)</span>
+                                            <span class="badge bg-secondary-lt">En-tête clair</span>
+                                        </div>
+                                        <div class="cdspb-swatch-box is-light" id="cdsp-swatch-banner-light">
+                                            {% if banner_light_preview_url %}
+                                                <img src="{{ banner_light_preview_url }}" alt="Logo bandeau fond clair">
+                                            {% else %}
+                                                <span class="small">Logo GLPI natif</span>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <input type="file" name="logo_banner_file" class="form-control form-control-sm cdsp-logo-input" data-preview-slot="banner-light" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+                                            <div class="form-hint">PNG, JPG ou WEBP (max 2 Mo).</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="cdspb-logo-slot">
+                                        <div class="d-flex justify-content-between align-items-center gap-2">
+                                            <span class="fw-semibold small">Logo connexion (fond clair)</span>
+                                            <span class="badge bg-secondary-lt">Login clair</span>
+                                        </div>
+                                        <div class="cdspb-swatch-box is-light" id="cdsp-swatch-login-light">
+                                            {% if login_light_preview_url %}
+                                                <img src="{{ login_light_preview_url }}" alt="Logo connexion fond clair">
+                                            {% else %}
+                                                <span class="small">Logo GLPI natif</span>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <input type="file" name="logo_login_file" class="form-control form-control-sm cdsp-logo-input" data-preview-slot="login-light" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+                                            <div class="form-hint">Affiché au-dessus du formulaire de connexion.</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="cdspb-logo-slot">
+                                        <div class="d-flex justify-content-between align-items-center gap-2">
+                                            <span class="fw-semibold small">Logo connexion (fond foncé)</span>
+                                            <span class="badge bg-secondary-lt">Login sombre</span>
+                                        </div>
+                                        <div class="cdspb-swatch-box is-dark" id="cdsp-swatch-login-dark">
+                                            {% if login_dark_preview_url %}
+                                                <img src="{{ login_dark_preview_url }}" alt="Logo connexion fond foncé">
+                                            {% else %}
+                                                <span class="small">Logo GLPI natif</span>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <input type="file" name="logo_login_dark_file" class="form-control form-control-sm cdsp-logo-input" data-preview-slot="login-dark" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+                                            <div class="form-hint">Utilisé automatiquement en mode sombre.</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="cdspb-subbox border rounded p-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                                <div>
+                                    <div class="fw-semibold small"><i class="ti ti-app-window me-1 text-primary"></i>Favicon généré automatiquement</div>
+                                    <div class="text-secondary small">Généré à partir du logo bandeau sur un fond à la couleur principale du thème GLPI actif.</div>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="cdspb-favicon-chip cdspb-favicon-chip-lg" id="cdsp-favicon-chip" style="background-color: {{ glpi_primary_hex }};">
+                                        {% if favicon_preview_url %}
+                                            <img src="{{ favicon_preview_url }}" id="cdsp-favicon-preview" alt="Favicon">
+                                        {% else %}
+                                            <span id="cdsp-favicon-fallback">G</span>
+                                        {% endif %}
+                                    </span>
+                                    <span class="text-secondary small" id="cdsp-favicon-label">
+                                        {{ favicon_preview_url ? 'Généré depuis le logo bandeau' : 'Favicon GLPI natif' }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# Colonne droite (4/12) : Aperçu visuel en direct collant #}
+                        <div class="col-lg-4 cdspb-sticky-preview">
+                            <div class="card">
+                                <div class="card-header py-2 d-flex justify-content-between align-items-center gap-2">
+                                    <h4 class="card-title mb-0 fs-4">
+                                        <i class="ti ti-eye me-2 text-primary"></i>Aperçu en direct
+                                    </h4>
+                                    <span class="badge bg-blue-lt text-blue" id="cdsp-preview-theme-badge">Thème actif</span>
+                                </div>
+                                <div class="card-body small d-flex flex-column gap-3">
+                                    <div>
+                                        <div class="text-secondary fw-semibold mb-1">Onglet du navigateur</div>
+                                        <div class="p-2 pb-0 rounded cdspb-subbox border">
+                                            <div class="cdspb-browser-tab">
+                                                <span class="cdspb-favicon-chip" id="cdsp-preview-tab-favicon" style="background-color: {{ glpi_primary_hex }};">
+                                                    {% if favicon_preview_url %}
+                                                        <img src="{{ favicon_preview_url }}" alt="Favicon">
+                                                    {% else %}
+                                                        G
+                                                    {% endif %}
+                                                </span>
+                                                <span class="text-truncate" id="cdsp-preview-tab-title">
+                                                    {{ (config.enable_page_title and config.page_title|default('')|trim != '') ? ('Tickets - ' ~ config.page_title|trim) : 'Tickets - GLPI' }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div class="text-secondary fw-semibold mb-1">Bandeau GLPI</div>
+                                        <div class="cdspb-preview-bar is-dark-bar d-flex align-items-center justify-content-between" id="cdsp-preview-banner-bar">
+                                            <div class="d-flex align-items-center gap-2" id="cdsp-preview-banner-logo-slot">
+                                                {% if banner_dark_preview_url %}
+                                                    <img src="{{ banner_dark_preview_url }}" alt="Bandeau" style="max-height: 24px; max-width: 130px; object-fit: contain;">
+                                                {% else %}
+                                                    <span class="fw-bold">GLPI</span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="opacity-75" style="font-size: 0.76rem;">
+                                                <i class="ti ti-apps me-1"></i>Liens rapides
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div class="text-secondary fw-semibold mb-1">Écran de connexion</div>
+                                        <div class="border rounded p-3 text-center cdspb-subbox">
+                                            <div class="mb-2 d-flex justify-content-center align-items-center" style="min-height: 44px;" id="cdsp-preview-login-logo-slot">
+                                                {% if login_light_preview_url %}
+                                                    <img src="{{ login_light_preview_url }}" alt="Connexion" style="max-height: 42px; max-width: 170px; object-fit: contain;">
+                                                {% else %}
+                                                    <span class="fw-bold fs-3 text-primary">GLPI</span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="border rounded p-2 text-start cdspb-surface">
+                                                <div class="text-secondary mb-1" style="font-size: 0.7rem;">Identifiant</div>
+                                                <div class="cdspb-login-mock-bar mb-2"></div>
+                                                <div class="rounded text-center text-white py-1 bg-primary" style="font-size: 0.72rem; font-weight: 600;">Se connecter</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {# ============================================================
+                   ONGLET 2 : LIENS RAPIDES
+                   ============================================================ #}
+                <div class="cdspb-cfg-pane d-none" data-cfg-pane="quicklinks" role="tabpanel">
+                    <div class="cdspb-subbox border rounded p-2 px-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <button type="button" id="cdsp-add-link-btn" class="cdspb-banner-btn">
+                                <i class="ti ti-plus text-primary"></i>
+                                <span>Ajouter un lien</span>
+                            </button>
+                            <button type="button" id="cdsp-add-header-btn" class="cdspb-banner-btn">
+                                <i class="ti ti-heading"></i>
+                                <span>Sous-groupe</span>
+                            </button>
+                            <button type="button" id="cdsp-add-divider-btn" class="cdspb-banner-btn">
+                                <i class="ti ti-separator"></i>
+                                <span>Séparateur</span>
                             </button>
                         </div>
-                        <div class="form-hint">Laissez vide pour conserver le titre natif de GLPI.</div>
-                    </div>
-                    <div class="col-sm-3">
-                        <span class="text-muted small">Remplace « GLPI » dans l'onglet navigateur</span>
-                    </div>
-                </div>
 
-                <div class="mb-3 row align-items-center">
-                    <label class="col-sm-3 col-form-label">Logo bandeau (fond foncé)</label>
-                    <div class="col-sm-6">
-                        <input type="file" name="logo_banner_dark_file" class="form-control form-control-sm" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
-                        <div class="form-hint">Formats acceptés : PNG, JPG, WEBP (max 2 Mo). Sans fichier, le logo GLPI natif est conservé.</div>
-                    </div>
-                    <div class="col-sm-3">
-                        <div class="p-2 rounded bg-dark text-center">
-                            {% if banner_dark_preview_url %}
-                                <img src="{{ banner_dark_preview_url }}" alt="Logo bandeau fond foncé" style="max-height: 40px; max-width: 100%;">
-                            {% else %}
-                                <span class="text-white-50 small">Logo GLPI natif</span>
-                            {% endif %}
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <label for="cdsp-global-ql-visibility" class="small fw-semibold text-secondary mb-0 text-nowrap">Affichage global :</label>
+                            <select name="quicklinks_visibility" id="cdsp-global-ql-visibility" class="form-select form-select-sm cdspb-select-sm" style="min-width: 250px;">
+                                {% set currentGlobalVis = config.quicklinks_visibility|default('both') %}
+                                {% for gkey, glabel in global_menu_visibilities %}
+                                    <option value="{{ gkey }}" {% if currentGlobalVis == gkey %}selected{% endif %}>{{ glabel }}</option>
+                                {% endfor %}
+                            </select>
                         </div>
                     </div>
-                </div>
 
-                <div class="mb-4 row align-items-center">
-                    <label class="col-sm-3 col-form-label">Logo bandeau (fond clair)</label>
-                    <div class="col-sm-6">
-                        <input type="file" name="logo_banner_file" class="form-control form-control-sm" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
-                        <div class="form-hint">Formats acceptés : PNG, JPG, WEBP (max 2 Mo). Sans fichier, le logo GLPI natif est conservé.</div>
-                    </div>
-                    <div class="col-sm-3">
-                        <div class="p-2 rounded bg-light border text-center">
-                            {% if banner_light_preview_url %}
-                                <img src="{{ banner_light_preview_url }}" alt="Logo bandeau fond clair" style="max-height: 40px; max-width: 100%;">
-                            {% else %}
-                                <span class="text-muted small">Logo GLPI natif</span>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mb-3 row align-items-center">
-                    <label class="col-sm-3 col-form-label">Logo connexion (fond clair)</label>
-                    <div class="col-sm-6">
-                        <input type="file" name="logo_login_file" class="form-control form-control-sm" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
-                        <div class="form-hint">Formats acceptés : PNG, JPG, WEBP (max 2 Mo). Sans fichier, le logo GLPI natif est conservé.</div>
-                    </div>
-                    <div class="col-sm-3">
-                        <div class="p-2 rounded bg-light border text-center">
-                            {% if login_light_preview_url %}
-                                <img src="{{ login_light_preview_url }}" alt="Logo connexion fond clair" style="max-height: 55px; max-width: 100%;">
-                            {% else %}
-                                <span class="text-muted small">Logo GLPI natif</span>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mb-4 row align-items-center">
-                    <label class="col-sm-3 col-form-label">Logo connexion (fond foncé)</label>
-                    <div class="col-sm-6">
-                        <input type="file" name="logo_login_dark_file" class="form-control form-control-sm" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
-                        <div class="form-hint">Formats acceptés : PNG, JPG, WEBP (max 2 Mo). Sans fichier, le logo GLPI natif est conservé.</div>
-                    </div>
-                    <div class="col-sm-3">
-                        <div class="p-2 rounded bg-dark text-center">
-                            {% if login_dark_preview_url %}
-                                <img src="{{ login_dark_preview_url }}" alt="Logo connexion fond foncé" style="max-height: 55px; max-width: 100%;">
-                            {% else %}
-                                <span class="text-white-50 small">Logo GLPI natif</span>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mb-2 row align-items-center">
-                    <label class="col-sm-3 col-form-label">Favicon</label>
-                    <div class="col-sm-6">
-                        <div class="form-hint">Généré automatiquement à partir du logo bandeau sur un fond à la couleur principale du thème GLPI.</div>
-                    </div>
-                    <div class="col-sm-3">
-                        {% if favicon_preview_url %}
-                            <img src="{{ favicon_preview_url }}" id="cdsp-favicon-preview" alt="Favicon" style="width: 32px; height: 32px; object-fit: contain; border-radius: 6px;">
-                        {% else %}
-                            <span class="text-muted small">Favicon GLPI natif</span>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="card shadow-sm mb-3">
-            <div class="card-body">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                    <div>
-                        <h4 class="fw-bold mb-0">Liens rapides</h4>
-                        <div class="text-muted small">Liste déroulante « Liens rapides » affichée dans le bandeau supérieur.</div>
-                    </div>
-                    <div class="d-flex flex-wrap gap-1">
-                        <button type="button" id="cdsp-add-link-btn" class="btn btn-sm btn-outline-primary">
-                            <i class="ti ti-plus me-1"></i> Ajouter un lien
-                        </button>
-                        <button type="button" id="cdsp-add-header-btn" class="btn btn-sm btn-outline-secondary">
-                            <i class="ti ti-heading me-1"></i> Sous-groupe
-                        </button>
-                        <button type="button" id="cdsp-add-divider-btn" class="btn btn-sm btn-outline-secondary">
-                            <i class="ti ti-separator me-1"></i> Séparateur
-                        </button>
-                    </div>
-                </div>
-
-                <div class="row g-2 align-items-center mb-3 p-2 rounded bg-body-tertiary border">
-                    <div class="col-auto">
-                        <label for="cdsp-global-ql-visibility" class="form-label mb-0 fw-semibold small">Affichage global du menu « Liens rapides » :</label>
-                    </div>
-                    <div class="col-auto">
-                        <select name="quicklinks_visibility" id="cdsp-global-ql-visibility" class="form-select form-select-sm" style="min-width: 280px;">
-                            {% set currentGlobalVis = config.quicklinks_visibility|default('both') %}
-                            {% for gkey, glabel in global_menu_visibilities %}
-                                <option value="{{ gkey }}" {% if currentGlobalVis == gkey %}selected{% endif %}>{{ glabel }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="col text-muted small">
-                        Ce réglage global prime sur la visibilité définie individuellement sur chaque lien ci-dessous.
-                    </div>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="table table-sm table-vcenter" id="cdsp-quicklinks-table">
-                        <thead>
-                            <tr>
-                                <th style="width: 60px;">Actif</th>
-                                <th style="width: 135px;">Type</th>
-                                <th style="width: 175px;">Interface</th>
-                                <th style="width: 70px;">Décaler</th>
-                                <th style="width: 185px;">Icône</th>
-                                <th style="width: 21%;">Libellé / Sous-groupe</th>
-                                <th>URL du lien</th>
-                                <th style="width: 110px;" class="text-end">Ordre / Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="cdsp-quicklinks-tbody">
-                            {% for idx, item in config.links %}
-                                {% set itemType = item.type|default('link') %}
-                                {% set isIndented = item.indent|default(false) %}
-                                {% set itemVis = item.visibility|default('both') %}
-                                <tr class="cdsp-qlink-row" data-type="{{ itemType }}">
-                                    <td>
-                                        <label class="form-check form-switch mb-0">
-                                            <input class="form-check-input" type="checkbox" name="quicklinks[{{ idx }}][enabled]" value="1" {% if item.enabled %}checked{% endif %}>
-                                        </label>
-                                    </td>
-                                    <td>
-                                        <select name="quicklinks[{{ idx }}][type]" class="form-select form-select-sm cdsp-type-select">
-                                            {% for tkey, tlabel in available_link_types %}
-                                                <option value="{{ tkey }}" {% if itemType == tkey %}selected{% endif %}>{{ tlabel }}</option>
+                    <div class="row g-3 align-items-start">
+                        {# Tableau d'édition (8/12) #}
+                        <div class="col-xl-8">
+                            <div class="border rounded overflow-hidden">
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-vcenter table-hover card-table small mb-0" id="cdsp-quicklinks-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 56px;">Actif</th>
+                                                <th style="width: 125px;">Type</th>
+                                                <th style="width: 155px;">Interface</th>
+                                                <th style="width: 60px;">Décaler</th>
+                                                <th style="width: 165px;">Icône</th>
+                                                <th style="width: 20%;">Libellé / Sous-groupe</th>
+                                                <th>URL du lien</th>
+                                                <th style="width: 102px;" class="text-end">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="cdsp-quicklinks-tbody">
+                                            {% for idx, item in config.links %}
+                                                {% set itemType = item.type|default('link') %}
+                                                {% set isIndented = item.indent|default(false) %}
+                                                {% set itemVis = item.visibility|default('both') %}
+                                                <tr class="cdsp-qlink-row" data-type="{{ itemType }}">
+                                                    <td>
+                                                        <label class="form-check form-switch mb-0">
+                                                            <input class="form-check-input cdsp-enabled-input" type="checkbox" name="quicklinks[{{ idx }}][enabled]" value="1" {% if item.enabled %}checked{% endif %}>
+                                                        </label>
+                                                    </td>
+                                                    <td>
+                                                        <select name="quicklinks[{{ idx }}][type]" class="form-select form-select-sm cdsp-type-select">
+                                                            {% for tkey, tlabel in available_link_types %}
+                                                                <option value="{{ tkey }}" {% if itemType == tkey %}selected{% endif %}>{{ tlabel }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </td>
+                                                    <td>
+                                                        <select name="quicklinks[{{ idx }}][visibility]" class="form-select form-select-sm cdsp-visibility-select">
+                                                            {% for vkey, vlabel in available_visibilities %}
+                                                                <option value="{{ vkey }}" {% if itemVis == vkey %}selected{% endif %}>{{ vlabel }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </td>
+                                                    <td>
+                                                        <label class="form-check form-switch mb-0 cdsp-indent-wrap" {% if itemType != 'link' %}style="display:none"{% endif %} title="Décaler sous la catégorie">
+                                                            <input class="form-check-input cdsp-indent-input" type="checkbox" name="quicklinks[{{ idx }}][indent]" value="1" {% if isIndented %}checked{% endif %}>
+                                                        </label>
+                                                    </td>
+                                                    <td>
+                                                        <div class="d-flex align-items-center gap-2 cdsp-icon-wrap" {% if itemType == 'divider' %}style="display:none!important"{% endif %}>
+                                                            <i class="ti {{ item.icon|default('ti-link') }} fs-3 cdsp-icon-preview"></i>
+                                                            <select name="quicklinks[{{ idx }}][icon]" class="form-select form-select-sm cdsp-icon-select">
+                                                                {% for ikey, ilabel in available_icons %}
+                                                                    <option value="{{ ikey }}" {% if item.icon == ikey %}selected{% endif %}>{{ ilabel }}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                        </div>
+                                                        <span class="text-secondary small cdsp-divider-hint" {% if itemType != 'divider' %}style="display:none"{% endif %}>Séparation</span>
+                                                    </td>
+                                                    <td>
+                                                        <div class="d-flex align-items-center gap-1">
+                                                            <span class="text-secondary cdsp-indent-badge" {% if not (itemType == 'link' and isIndented) %}style="display:none"{% endif %}>↳</span>
+                                                            <input type="text" name="quicklinks[{{ idx }}][label]" class="form-control form-control-sm cdsp-label-input" value="{{ item.label }}" placeholder="{% if itemType == 'header' %}Ex : Outils métier{% else %}Ex : Intranet{% endif %}" {% if itemType == 'divider' %}style="display:none"{% endif %}>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <input type="text" name="quicklinks[{{ idx }}][url]" class="form-control form-control-sm cdsp-url-input" value="{{ item.url }}" placeholder="https://... ou /chemin/interne" {% if itemType != 'link' %}style="display:none"{% endif %}>
+                                                    </td>
+                                                    <td class="text-end text-nowrap">
+                                                        <button type="button" class="btn btn-sm btn-ghost-secondary cdsp-move-up-btn" title="Monter">
+                                                            <i class="ti ti-arrow-up"></i>
+                                                        </button>
+                                                        <button type="button" class="btn btn-sm btn-ghost-secondary cdsp-move-down-btn" title="Descendre">
+                                                            <i class="ti ti-arrow-down"></i>
+                                                        </button>
+                                                        <button type="button" class="btn btn-sm btn-ghost-danger cdsp-remove-link-btn" title="Supprimer">
+                                                            <i class="ti ti-trash"></i>
+                                                        </button>
+                                                    </td>
+                                                </tr>
                                             {% endfor %}
-                                        </select>
-                                    </td>
-                                    <td>
-                                        <select name="quicklinks[{{ idx }}][visibility]" class="form-select form-select-sm cdsp-visibility-select">
-                                            {% for vkey, vlabel in available_visibilities %}
-                                                <option value="{{ vkey }}" {% if itemVis == vkey %}selected{% endif %}>{{ vlabel }}</option>
-                                            {% endfor %}
-                                        </select>
-                                    </td>
-                                    <td>
-                                        <label class="form-check form-switch mb-0 cdsp-indent-wrap" {% if itemType != 'link' %}style="display:none"{% endif %} title="Décaler sous la catégorie">
-                                            <input class="form-check-input cdsp-indent-input" type="checkbox" name="quicklinks[{{ idx }}][indent]" value="1" {% if isIndented %}checked{% endif %}>
-                                        </label>
-                                    </td>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2 cdsp-icon-wrap" {% if itemType == 'divider' %}style="display:none!important"{% endif %}>
-                                            <i class="ti {{ item.icon|default('ti-link') }} fs-3 cdsp-icon-preview"></i>
-                                            <select name="quicklinks[{{ idx }}][icon]" class="form-select form-select-sm cdsp-icon-select">
-                                                {% for ikey, ilabel in available_icons %}
-                                                    <option value="{{ ikey }}" {% if item.icon == ikey %}selected{% endif %}>{{ ilabel }}</option>
-                                                {% endfor %}
-                                            </select>
-                                        </div>
-                                        <span class="text-muted small cdsp-divider-hint" {% if itemType != 'divider' %}style="display:none"{% endif %}>Ligne de séparation</span>
-                                    </td>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-1">
-                                            <span class="text-muted cdsp-indent-badge" {% if not (itemType == 'link' and isIndented) %}style="display:none"{% endif %}>↳</span>
-                                            <input type="text" name="quicklinks[{{ idx }}][label]" class="form-control form-control-sm cdsp-label-input" value="{{ item.label }}" placeholder="{% if itemType == 'header' %}Ex : Outils métier{% else %}Ex : Intranet{% endif %}" {% if itemType == 'divider' %}style="display:none"{% endif %}>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <input type="text" name="quicklinks[{{ idx }}][url]" class="form-control form-control-sm cdsp-url-input" value="{{ item.url }}" placeholder="https://... ou /chemin/interne" {% if itemType != 'link' %}style="display:none"{% endif %}>
-                                    </td>
-                                    <td class="text-end text-nowrap">
-                                        <button type="button" class="btn btn-sm btn-ghost-secondary cdsp-move-up-btn" title="Monter">
-                                            <i class="ti ti-arrow-up"></i>
-                                        </button>
-                                        <button type="button" class="btn btn-sm btn-ghost-secondary cdsp-move-down-btn" title="Descendre">
-                                            <i class="ti ti-arrow-down"></i>
-                                        </button>
-                                        <button type="button" class="btn btn-sm btn-ghost-danger cdsp-remove-link-btn" title="Supprimer">
-                                            <i class="ti ti-trash"></i>
-                                        </button>
-                                    </td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="form-hint mt-2">
+                                <i class="ti ti-info-circle me-1"></i>L’affichage global prime sur la visibilité individuelle de chaque lien. Les sous-groupes vides et séparateurs superflus sont automatiquement filtrés.
+                            </div>
+                        </div>
+
+                        {# Aperçu temps réel du menu Liens rapides (4/12) #}
+                        <div class="col-xl-4 cdspb-sticky-preview">
+                            <div class="card">
+                                <div class="card-header py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                    <h4 class="card-title mb-0 fs-4">
+                                        <i class="ti ti-layout-navbar me-2 text-primary"></i>Aperçu du menu
+                                    </h4>
+                                    <div class="d-flex gap-1">
+                                        <button type="button" class="cdspb-banner-btn active cdsp-preview-iface-btn" data-iface="central">Standard</button>
+                                        <button type="button" class="cdspb-banner-btn cdsp-preview-iface-btn" data-iface="helpdesk">Simplifiée</button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="cdspb-preview-bar is-dark-bar d-flex align-items-center justify-content-between small">
+                                        <span class="d-inline-flex align-items-center gap-2 fw-medium">
+                                            <i class="ti ti-apps"></i>
+                                            <span>Liens rapides</span>
+                                            <i class="ti ti-chevron-down"></i>
+                                        </span>
+                                        <span class="badge bg-blue-lt text-blue" id="cdsp-ql-preview-count">0 lien(s)</span>
+                                    </div>
+                                    <div class="cdspb-ql-preview-menu" id="cdsp-ql-preview-menu"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+
+                {# ============================================================
+                   ONGLET 3 : HÉRITAGE & EXPORT JSON
+                   ============================================================ #}
+                <div class="cdspb-cfg-pane d-none" data-cfg-pane="inheritance" role="tabpanel">
+                    <div class="row g-3 align-items-start">
+                        {# Colonne gauche : Héritage multi-entités & Réinitialisation #}
+                        <div class="col-lg-6 d-flex flex-column gap-3">
+                            <div class="cdspb-subbox border rounded p-3">
+                                <div class="fw-semibold mb-3 pb-2 border-bottom">
+                                    <i class="ti ti-git-branch me-1 text-primary"></i>Activation &amp; héritage multi-entités
+                                </div>
+                                <div class="d-flex flex-column gap-3">
+                                    <label class="form-check form-switch m-0 d-flex align-items-center justify-content-between gap-3">
+                                        <span>
+                                            <strong class="d-block">Activer la personnalisation</strong>
+                                            <span class="text-secondary small">Applique les logos, le titre d’onglet et les liens rapides sur cette entité.</span>
+                                        </span>
+                                        <input class="form-check-input ms-0 flex-shrink-0" type="checkbox" name="is_enabled" id="cdsp-is-enabled" value="1" {% if config.is_enabled %}checked{% endif %}>
+                                    </label>
+
+                                    <label class="form-check form-switch m-0 d-flex align-items-center justify-content-between gap-3">
+                                        <span>
+                                            <strong class="d-block">Hériter de l’entité parente</strong>
+                                            <span class="text-secondary small">
+                                                {% if selected_entity == 0 %}
+                                                    Indisponible sur l’entité racine (0) qui porte la configuration source.
+                                                {% else %}
+                                                    Reprend automatiquement les logos et liens rapides de l’entité parente.
+                                                {% endif %}
+                                            </span>
+                                        </span>
+                                        <input class="form-check-input ms-0 flex-shrink-0" type="checkbox" name="inherit_parent" id="cdsp-inherit-parent" value="1" {% if config.inherit_parent and selected_entity != 0 %}checked{% endif %} {% if selected_entity == 0 %}disabled{% endif %}>
+                                    </label>
+
+                                    <label class="form-check form-switch m-0 d-flex align-items-center justify-content-between gap-3">
+                                        <span>
+                                            <strong class="d-block">Appliquer aux sous-entités</strong>
+                                            <span class="text-secondary small">Propage cette configuration aux entités enfants qui activent l’héritage.</span>
+                                        </span>
+                                        <input class="form-check-input ms-0 flex-shrink-0" type="checkbox" name="apply_to_children" id="cdsp-apply-children" value="1" {% if config.apply_to_children %}checked{% endif %}>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="cdspb-subbox border rounded p-3">
+                                <div class="fw-semibold mb-2 pb-2 border-bottom">
+                                    <i class="ti ti-restore me-1 text-primary"></i>Réinitialisation ciblée
+                                </div>
+                                <p class="text-secondary small mb-3">
+                                    Ces actions s’appliquent uniquement à l’entité actuellement sélectionnée, après confirmation.
+                                </p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="submit" name="reset_inheritance" value="1" class="cdspb-banner-btn" data-cdsp-confirm="Réinitialiser l'héritage pour cette entité ?">
+                                        <i class="ti ti-rotate-clockwise"></i>
+                                        <span>Réinitialiser l’héritage</span>
+                                    </button>
+                                    <button type="submit" name="reset_default_visuals" value="1" class="cdspb-banner-btn cdspb-banner-btn-danger" data-cdsp-confirm="Supprimer les logos personnalisés et rétablir les visuels GLPI par défaut pour cette entité ?">
+                                        <i class="ti ti-photo-off"></i>
+                                        <span>Rétablir les visuels GLPI</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# Colonne droite : Export / Import JSON autonome #}
+                        <div class="col-lg-6">
+                            <div class="cdspb-subbox border rounded p-3">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 pb-2 border-bottom">
+                                    <span class="fw-semibold"><i class="ti ti-file-code me-1 text-primary"></i>Export / Import JSON autonome</span>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <button type="submit" name="export_json" value="1" class="cdspb-banner-btn">
+                                            <i class="ti ti-download"></i>
+                                            <span>Exporter (.json)</span>
+                                        </button>
+                                        <button type="button" id="cdsp-copy-json-btn" class="cdspb-banner-btn">
+                                            <i class="ti ti-copy"></i>
+                                            <span>Copier</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <p class="text-secondary small mb-3">
+                                    Le fichier téléchargé embarque automatiquement les logos personnalisés en base64 (max 12 Mo) pour restaurer ou migrer facilement une entité complète.
+                                </p>
+
+                                <div class="mb-2">
+                                    <label for="cdsp-import-json-file" class="form-label small fw-semibold mb-1">Importer un fichier JSON complet (optionnel, max 12 Mo)</label>
+                                    <input type="file" name="import_json_file" id="cdsp-import-json-file" class="form-control form-control-sm" accept=".json,application/json">
+                                    <div id="cdsp-import-file-hint" class="form-hint text-primary" style="display: none;"></div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="cdsp-import-json-text" class="form-label small fw-semibold mb-1">Aperçu / collage JSON (sans logos binaires ou complet)</label>
+                                    <textarea name="import_json_text" id="cdsp-import-json-text" rows="8" class="form-control form-control-sm font-monospace" placeholder='{"is_enabled": 1, "enable_page_title": 1, "page_title": "Mon portail", "links": [...]}'>{{ exported_config_json }}</textarea>
+                                </div>
+
+                                <div class="d-flex justify-content-end">
+                                    <button type="submit" name="import_json" value="1" class="cdspb-banner-btn">
+                                        <i class="ti ti-file-import text-primary"></i>
+                                        <span>Appliquer l’import JSON</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
-        </div>
 
-        <div class="card shadow-sm">
-            <div class="card-body py-3">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <div>
-                        <h4 class="fw-bold mb-0">Sauvegarde, Export / Import &amp; Réinitialisation</h4>
-                        <div class="text-muted small">Enregistrer la configuration, exporter un fichier JSON autonome (incluant les logos en base64), importer un JSON ou rétablir les paramètres par défaut.</div>
-                    </div>
-                    <div class="d-flex flex-wrap align-items-center gap-2">
-                        <button type="submit" name="export_json" value="1" class="btn btn-outline-primary btn-sm">
-                            <i class="ti ti-download me-1"></i> Exporter le JSON
-                        </button>
-                        <button type="button" id="cdsp-copy-json-btn" class="btn btn-outline-secondary btn-sm">
-                            <i class="ti ti-copy me-1"></i> Copier
-                        </button>
-                        <button type="button" id="cdsp-toggle-import-btn" class="btn btn-outline-info btn-sm">
-                            <i class="ti ti-upload me-1"></i> Importer un JSON
-                        </button>
-                        <button type="submit" name="reset_inheritance" value="1" class="btn btn-outline-secondary btn-sm" data-cdsp-confirm="Réinitialiser l'héritage pour cette entité ?">
-                            <i class="ti ti-rotate-clockwise me-1"></i> Réinitialiser l'héritage
-                        </button>
-                        <button type="submit" name="reset_default_visuals" value="1" class="btn btn-outline-warning btn-sm" data-cdsp-confirm="Supprimer les logos personnalisés et rétablir les visuels GLPI par défaut pour cette entité ?">
-                            <i class="ti ti-photo-off me-1"></i> Rétablir les visuels GLPI
-                        </button>
-                        <button type="submit" name="save_config" value="1" class="btn btn-primary btn-sm px-3">
-                            <i class="ti ti-device-floppy me-1"></i> Enregistrer
-                        </button>
-                    </div>
-                </div>
-
-                <div id="cdsp-import-json-panel" style="display: none;" class="border rounded p-3 bg-body-tertiary mt-3">
-                    <div class="mb-2">
-                        <label for="cdsp-import-json-file" class="form-label small fw-semibold mb-1">Fichier JSON complet (optionnel, max 12 Mo — inclut les logos en base64)</label>
-                        <input type="file" name="import_json_file" id="cdsp-import-json-file" class="form-control form-control-sm" accept=".json,application/json">
-                        <div id="cdsp-import-file-hint" class="form-hint text-primary" style="display: none;"></div>
-                    </div>
-                    <div class="mb-2">
-                        <label for="cdsp-import-json-text" class="form-label small fw-semibold mb-1">Ou coller le JSON (sans logos binaires ou complet) à importer vers l'entité sélectionnée</label>
-                        <textarea name="import_json_text" id="cdsp-import-json-text" rows="7" class="form-control form-control-sm font-monospace" placeholder='{"is_enabled": 1, "enable_page_title": 1, "page_title": "Mon portail", "links": [...]}'>{{ exported_config_json }}</textarea>
-                    </div>
-                    <div class="d-flex justify-content-end gap-2">
-                        <button type="submit" name="import_json" value="1" class="btn btn-info btn-sm text-white">
-                            <i class="ti ti-file-import me-1"></i> Appliquer l'import JSON
-                        </button>
-                    </div>
-                </div>
+            {# Pied de carte unifié et persistant sur tous les onglets #}
+            <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span class="text-secondary small" id="cdsp-footer-summary">
+                    <i class="ti ti-building me-1"></i>{{ selected_entity_label }} · {{ config.is_enabled ? 'Personnalisation active' : 'Personnalisation désactivée' }}
+                </span>
+                <button type="submit" name="save_config" value="1" class="btn btn-primary btn-sm px-3">
+                    <i class="ti ti-device-floppy me-1"></i>Enregistrer
+                </button>
             </div>
         </div>
     </form>
@@ -345,14 +568,37 @@
 
 <script>
 (function () {
-    if (window.__cdspQuicklinksBound) return;
-    window.__cdspQuicklinksBound = true;
+    const TAB_STORAGE_KEY = 'cdspbranding_config_active_tab';
+    const VALID_TABS = ['visuals', 'quicklinks', 'inheritance'];
 
     const defaultPageTitle = '{{ default_page_title|e('js') }}';
     const exportedJsonText = '{{ exported_config_json|e('js') }}';
     const availableIcons   = JSON.parse('{{ available_icons|json_encode|e('js') }}');
     const availableTypes   = JSON.parse('{{ available_link_types|json_encode|e('js') }}');
     const availableVis     = JSON.parse('{{ available_visibilities|json_encode|e('js') }}');
+
+    let previewInterface = 'central';
+    const localLogoPreviews = {};
+
+    function getAppRoot() {
+        return document.getElementById('cdsp-branding-app');
+    }
+
+    function isDarkGlpiTheme() {
+        return document.documentElement.getAttribute('data-bs-theme') === 'dark'
+            || document.body?.getAttribute('data-bs-theme') === 'dark';
+    }
+
+    function sanitizeIconClass(icon) {
+        const clean = String(icon || 'ti-link').replace(/[^a-zA-Z0-9_-]/g, '');
+        return clean || 'ti-link';
+    }
+
+    function isSafeLinkUrl(url) {
+        const trimmed = String(url || '').trim();
+        if (!trimmed || /[\x00-\x1F\x7F]/.test(trimmed)) return false;
+        return /^\/(?!\/)/.test(trimmed) || /^https?:\/\//i.test(trimmed);
+    }
 
     function populateSelect(selectEl, optionsMap, selectedValue) {
         Object.entries(optionsMap).forEach(([val, label]) => {
@@ -364,6 +610,153 @@
         });
     }
 
+    /* 1. Onglets horizontaux persistants */
+    function applyActiveTab(tabName) {
+        const app = getAppRoot();
+        if (!app) return;
+        const target = VALID_TABS.includes(tabName) ? tabName : 'visuals';
+        try {
+            window.localStorage.setItem(TAB_STORAGE_KEY, target);
+        } catch (e) {}
+
+        app.querySelectorAll('.cdspb-cfg-tab').forEach((btn) => {
+            const active = btn.getAttribute('data-cfg-tab') === target;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        app.querySelectorAll('.cdspb-cfg-pane').forEach((pane) => {
+            pane.classList.toggle('d-none', pane.getAttribute('data-cfg-pane') !== target);
+        });
+    }
+
+    /* 2. Synchronisation du bandeau et du pied de carte */
+    function syncEnabledStateUI() {
+        const app = getAppRoot();
+        const chk = document.getElementById('cdsp-is-enabled');
+        if (!app || !chk) return;
+
+        const enabled = Boolean(chk.checked);
+        const badge = document.getElementById('cdsp-banner-enabled-badge');
+        if (badge) {
+            badge.className = enabled ? 'badge bg-green-lt text-green' : 'badge bg-yellow-lt text-yellow';
+            badge.textContent = '';
+            const ico = document.createElement('i');
+            ico.className = enabled ? 'ti ti-check me-1' : 'ti ti-power me-1';
+            badge.append(ico, document.createTextNode(enabled ? 'Personnalisation active' : 'Personnalisation désactivée'));
+        }
+
+        const quickLbl = document.getElementById('cdsp-quick-toggle-label');
+        if (quickLbl) {
+            quickLbl.textContent = enabled ? 'Désactiver sur l’entité' : 'Activer sur l’entité';
+        }
+
+        const footerSummary = document.getElementById('cdsp-footer-summary');
+        if (footerSummary) {
+            const entLabel = app.getAttribute('data-entity-label') || '';
+            footerSummary.textContent = '';
+            const ico = document.createElement('i');
+            ico.className = 'ti ti-building me-1';
+            footerSummary.append(
+                ico,
+                document.createTextNode(entLabel + ' · ' + (enabled ? 'Personnalisation active' : 'Personnalisation désactivée'))
+            );
+        }
+    }
+
+    /* 3. Aperçu visuel en direct (Onglet Visuels) */
+    function getLogoSrc(slot) {
+        if (localLogoPreviews[slot]) return localLogoPreviews[slot];
+        const app = getAppRoot();
+        if (!app) return '';
+        return app.getAttribute('data-' + slot) || '';
+    }
+
+    function renderVisualPreviews() {
+        const app = getAppRoot();
+        if (!app) return;
+
+        const dark = isDarkGlpiTheme();
+        const themeBadge = document.getElementById('cdsp-preview-theme-badge');
+        if (themeBadge) {
+            themeBadge.textContent = dark ? 'Thème sombre' : 'Thème clair';
+        }
+
+        const enableTitle = Boolean(document.getElementById('cdsp-enable-page-title')?.checked);
+        const rawTitle = (document.getElementById('cdsp-page-title-input')?.value || '').trim();
+        const tabTitleEl = document.getElementById('cdsp-preview-tab-title');
+        if (tabTitleEl) {
+            tabTitleEl.textContent = (enableTitle && rawTitle !== '') ? ('Tickets - ' + rawTitle) : 'Tickets - GLPI';
+        }
+
+        const bannerBar = document.getElementById('cdsp-preview-banner-bar');
+        if (bannerBar) {
+            bannerBar.classList.toggle('is-dark-bar', dark);
+            bannerBar.classList.toggle('is-light-bar', !dark);
+        }
+
+        const bannerSrc = dark
+            ? (getLogoSrc('banner-dark') || getLogoSrc('banner-light'))
+            : (getLogoSrc('banner-light') || getLogoSrc('banner-dark'));
+        const bannerSlot = document.getElementById('cdsp-preview-banner-logo-slot');
+        if (bannerSlot) {
+            bannerSlot.textContent = '';
+            if (bannerSrc) {
+                const img = document.createElement('img');
+                img.src = bannerSrc;
+                img.alt = 'Bandeau';
+                img.style.maxHeight = '24px';
+                img.style.maxWidth = '130px';
+                img.style.objectFit = 'contain';
+                bannerSlot.appendChild(img);
+            } else {
+                const sp = document.createElement('span');
+                sp.className = 'fw-bold';
+                sp.textContent = 'GLPI';
+                bannerSlot.appendChild(sp);
+            }
+        }
+
+        const loginSrc = dark
+            ? (getLogoSrc('login-dark') || getLogoSrc('login-light'))
+            : (getLogoSrc('login-light') || getLogoSrc('login-dark'));
+        const loginSlot = document.getElementById('cdsp-preview-login-logo-slot');
+        if (loginSlot) {
+            loginSlot.textContent = '';
+            if (loginSrc) {
+                const img = document.createElement('img');
+                img.src = loginSrc;
+                img.alt = 'Connexion';
+                img.style.maxHeight = '42px';
+                img.style.maxWidth = '170px';
+                img.style.objectFit = 'contain';
+                loginSlot.appendChild(img);
+            } else {
+                const sp = document.createElement('span');
+                sp.className = 'fw-bold fs-3 text-primary';
+                sp.textContent = 'GLPI';
+                loginSlot.appendChild(sp);
+            }
+        }
+
+        const favSrc = localLogoPreviews['banner-dark']
+            || localLogoPreviews['banner-light']
+            || app.getAttribute('data-favicon')
+            || '';
+        const tabFav = document.getElementById('cdsp-preview-tab-favicon');
+        if (tabFav) {
+            tabFav.textContent = '';
+            if (favSrc) {
+                const img = document.createElement('img');
+                img.src = favSrc;
+                img.alt = 'Favicon';
+                tabFav.appendChild(img);
+            } else {
+                tabFav.textContent = 'G';
+            }
+        }
+    }
+
+    /* 4. Gestion des lignes Liens rapides + Aperçu fidèle du menu */
     function syncIndentBadge(row) {
         if (!row) return;
         const type = row.getAttribute('data-type') || 'link';
@@ -408,6 +801,126 @@
         syncIndentBadge(row);
     }
 
+    function collectLinksFromDom() {
+        const tbody = document.getElementById('cdsp-quicklinks-tbody');
+        if (!tbody) return [];
+        const items = [];
+        tbody.querySelectorAll('tr.cdsp-qlink-row').forEach((tr) => {
+            items.push({
+                enabled: Boolean(tr.querySelector('.cdsp-enabled-input')?.checked),
+                type: tr.querySelector('.cdsp-type-select')?.value || 'link',
+                visibility: tr.querySelector('.cdsp-visibility-select')?.value || 'both',
+                indent: Boolean(tr.querySelector('.cdsp-indent-input')?.checked),
+                icon: sanitizeIconClass(tr.querySelector('.cdsp-icon-select')?.value || 'ti-link'),
+                label: (tr.querySelector('.cdsp-label-input')?.value || '').trim(),
+                url: (tr.querySelector('.cdsp-url-input')?.value || '').trim()
+            });
+        });
+        return items;
+    }
+
+    function filterLinksForPreview(items, iface, globalVis) {
+        if (globalVis === 'none') return [];
+        if (globalVis !== 'both' && globalVis !== iface) return [];
+
+        const raw = [];
+        items.forEach((item) => {
+            if (!item.enabled) return;
+            if (item.visibility !== 'both' && item.visibility !== iface) return;
+            if (item.type === 'divider') {
+                raw.push({ type: 'divider' });
+            } else if (item.type === 'header' && item.label !== '') {
+                raw.push({ type: 'header', label: item.label, icon: item.icon || 'ti-category' });
+            } else if (item.type === 'link' && isSafeLinkUrl(item.url)) {
+                raw.push({
+                    type: 'link',
+                    label: item.label !== '' ? item.label : item.url,
+                    url: item.url,
+                    icon: item.icon || 'ti-link',
+                    indent: Boolean(item.indent)
+                });
+            }
+        });
+
+        const withoutEmptyHeaders = [];
+        for (let i = 0; i < raw.length; i++) {
+            if (raw[i].type === 'header') {
+                let hasLinkUnder = false;
+                for (let j = i + 1; j < raw.length; j++) {
+                    if (raw[j].type === 'header') break;
+                    if (raw[j].type === 'link') { hasLinkUnder = true; break; }
+                }
+                if (!hasLinkUnder) continue;
+            }
+            withoutEmptyHeaders.push(raw[i]);
+        }
+
+        const cleaned = [];
+        withoutEmptyHeaders.forEach((entry) => {
+            if (entry.type === 'divider') {
+                if (cleaned.length === 0 || cleaned[cleaned.length - 1].type === 'divider') return;
+            }
+            cleaned.push(entry);
+        });
+        while (cleaned.length && cleaned[cleaned.length - 1].type === 'divider') {
+            cleaned.pop();
+        }
+        return cleaned.some((e) => e.type === 'link') ? cleaned : [];
+    }
+
+    function renderQuicklinksPreview() {
+        const menu = document.getElementById('cdsp-ql-preview-menu');
+        if (!menu) return;
+
+        const allItems = collectLinksFromDom();
+        const activeLinksTotal = allItems.filter((i) => i.type === 'link' && i.enabled).length;
+        const tabBadge = document.getElementById('cdsp-ql-tab-badge');
+        if (tabBadge) tabBadge.textContent = String(activeLinksTotal);
+
+        const globalVis = document.getElementById('cdsp-global-ql-visibility')?.value || 'both';
+        const filtered = filterLinksForPreview(allItems, previewInterface, globalVis);
+        const visibleCount = filtered.filter((e) => e.type === 'link').length;
+
+        const countEl = document.getElementById('cdsp-ql-preview-count');
+        if (countEl) countEl.textContent = visibleCount + ' lien(s)';
+
+        menu.textContent = '';
+        if (filtered.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'px-3 py-2 text-secondary small';
+            empty.textContent = 'Menu masqué sur cette interface (aucun lien actif avec URL valide).';
+            menu.appendChild(empty);
+            return;
+        }
+
+        filtered.forEach((entry) => {
+            if (entry.type === 'divider') {
+                const hr = document.createElement('div');
+                hr.className = 'cdspb-ql-preview-divider';
+                menu.appendChild(hr);
+            } else if (entry.type === 'header') {
+                const hdr = document.createElement('div');
+                hdr.className = 'cdspb-ql-preview-header';
+                const ico = document.createElement('i');
+                ico.className = 'ti ' + sanitizeIconClass(entry.icon || 'ti-category');
+                const sp = document.createElement('span');
+                sp.textContent = entry.label;
+                hdr.append(ico, sp);
+                menu.appendChild(hdr);
+            } else {
+                const row = document.createElement('div');
+                row.className = 'cdspb-ql-preview-link' + (entry.indent ? ' is-indented' : '');
+                row.title = entry.url;
+                const ico = document.createElement('i');
+                ico.className = 'ti ' + sanitizeIconClass(entry.icon || 'ti-link');
+                const sp = document.createElement('span');
+                sp.textContent = entry.label;
+                row.append(ico, sp);
+                menu.appendChild(row);
+            }
+        });
+    }
+
     function createActionButton(cls, title, iconCls) {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -425,12 +938,11 @@
         const tr = document.createElement('tr');
         tr.className = 'cdsp-qlink-row';
 
-        // Actif
         const tdEnabled = document.createElement('td');
         const lblEnabled = document.createElement('label');
         lblEnabled.className = 'form-check form-switch mb-0';
         const inpEnabled = document.createElement('input');
-        inpEnabled.className = 'form-check-input';
+        inpEnabled.className = 'form-check-input cdsp-enabled-input';
         inpEnabled.type = 'checkbox';
         inpEnabled.name = `quicklinks[${idx}][enabled]`;
         inpEnabled.value = '1';
@@ -438,7 +950,6 @@
         lblEnabled.appendChild(inpEnabled);
         tdEnabled.appendChild(lblEnabled);
 
-        // Type
         const tdType = document.createElement('td');
         const selType = document.createElement('select');
         selType.name = `quicklinks[${idx}][type]`;
@@ -446,7 +957,6 @@
         populateSelect(selType, availableTypes, type);
         tdType.appendChild(selType);
 
-        // Interface
         const tdVis = document.createElement('td');
         const selVis = document.createElement('select');
         selVis.name = `quicklinks[${idx}][visibility]`;
@@ -454,7 +964,6 @@
         populateSelect(selVis, availableVis, visValue);
         tdVis.appendChild(selVis);
 
-        // Décaler
         const tdIndent = document.createElement('td');
         const lblIndent = document.createElement('label');
         lblIndent.className = 'form-check form-switch mb-0 cdsp-indent-wrap';
@@ -468,7 +977,6 @@
         lblIndent.appendChild(inpIndent);
         tdIndent.appendChild(lblIndent);
 
-        // Icône
         const tdIcon = document.createElement('td');
         const iconWrap = document.createElement('div');
         iconWrap.className = 'd-flex align-items-center gap-2 cdsp-icon-wrap';
@@ -480,17 +988,16 @@
         populateSelect(selIcon, availableIcons, defaultIcon);
         iconWrap.append(iconPreview, selIcon);
         const divHint = document.createElement('span');
-        divHint.className = 'text-muted small cdsp-divider-hint';
+        divHint.className = 'text-secondary small cdsp-divider-hint';
         divHint.style.display = 'none';
-        divHint.textContent = 'Ligne de séparation';
+        divHint.textContent = 'Séparation';
         tdIcon.append(iconWrap, divHint);
 
-        // Libellé
         const tdLabel = document.createElement('td');
         const labelWrap = document.createElement('div');
         labelWrap.className = 'd-flex align-items-center gap-1';
         const indentBadge = document.createElement('span');
-        indentBadge.className = 'text-muted cdsp-indent-badge';
+        indentBadge.className = 'text-secondary cdsp-indent-badge';
         indentBadge.style.display = 'none';
         indentBadge.textContent = '↳';
         const inpLabel = document.createElement('input');
@@ -501,7 +1008,6 @@
         labelWrap.append(indentBadge, inpLabel);
         tdLabel.appendChild(labelWrap);
 
-        // URL
         const tdUrl = document.createElement('td');
         const inpUrl = document.createElement('input');
         inpUrl.type = 'text';
@@ -510,7 +1016,6 @@
         inpUrl.placeholder = 'https://... ou /chemin/interne';
         tdUrl.appendChild(inpUrl);
 
-        // Actions
         const tdActions = document.createElement('td');
         tdActions.className = 'text-end text-nowrap';
         tdActions.append(
@@ -538,6 +1043,7 @@
         const tr = buildLinkRow(idx, type, autoIndent, lastVis);
         tbody.appendChild(tr);
         syncRowTypeFields(tr, type);
+        renderQuicklinksPreview();
         if (type === 'header' || type === 'link') {
             tr.querySelector('.cdsp-label-input')?.focus();
         }
@@ -559,138 +1065,278 @@
         }
     }
 
-    document.addEventListener('change', function (e) {
-        if (!e.target) return;
+    function initConfigUi() {
+        const app = getAppRoot();
+        if (!app) return;
+        Object.keys(localLogoPreviews).forEach((k) => { delete localLogoPreviews[k]; });
+        let savedTab = 'visuals';
+        try {
+            savedTab = window.localStorage.getItem(TAB_STORAGE_KEY) || 'visuals';
+        } catch (e) {}
+        applyActiveTab(savedTab);
+        syncEnabledStateUI();
+        renderVisualPreviews();
+        renderQuicklinksPreview();
+    }
 
-        if (e.target.id === 'cdsp-import-json-file' && e.target.files && e.target.files[0]) {
-            const file = e.target.files[0];
-            const hint = document.getElementById('cdsp-import-file-hint');
-            if (file.size > 524288) {
-                if (hint) {
-                    hint.textContent = `Fichier « ${file.name} » (${Math.round(file.size / 1024)} Ko) prêt : les logos intégrés seront restaurés directement lors de l'import.`;
-                    hint.style.display = '';
+    if (!window.__cdspBrandingConfigBound) {
+        window.__cdspBrandingConfigBound = true;
+
+        document.addEventListener('input', function (e) {
+            if (!e.target || !getAppRoot()) return;
+            if (e.target.id === 'cdsp-page-title-input') {
+                renderVisualPreviews();
+                return;
+            }
+            if (e.target.classList?.contains('cdsp-label-input') || e.target.classList?.contains('cdsp-url-input')) {
+                renderQuicklinksPreview();
+            }
+        });
+
+        document.addEventListener('change', function (e) {
+            if (!e.target || !getAppRoot()) return;
+
+            if (e.target.classList?.contains('cdsp-logo-input') && e.target.files && e.target.files[0]) {
+                const file = e.target.files[0];
+                const slot = e.target.getAttribute('data-preview-slot');
+                if (slot && file.type && file.type.startsWith('image/') && file.size <= 2097152) {
+                    const reader = new FileReader();
+                    reader.onload = function (ev) {
+                        if (typeof ev.target?.result !== 'string') return;
+                        localLogoPreviews[slot] = ev.target.result;
+                        const swatch = document.getElementById('cdsp-swatch-' + slot);
+                        if (swatch) {
+                            swatch.textContent = '';
+                            const img = document.createElement('img');
+                            img.src = ev.target.result;
+                            img.alt = slot;
+                            swatch.appendChild(img);
+                        }
+                        if (slot === 'banner-dark' || slot === 'banner-light') {
+                            const chip = document.getElementById('cdsp-favicon-chip');
+                            const lbl = document.getElementById('cdsp-favicon-label');
+                            if (chip) {
+                                chip.textContent = '';
+                                const fimg = document.createElement('img');
+                                fimg.id = 'cdsp-favicon-preview';
+                                fimg.src = ev.target.result;
+                                fimg.alt = 'Favicon';
+                                chip.appendChild(fimg);
+                            }
+                            if (lbl) lbl.textContent = 'Aperçu local (enregistrer pour générer)';
+                        }
+                        renderVisualPreviews();
+                    };
+                    reader.readAsDataURL(file);
                 }
                 return;
             }
-            if (hint) hint.style.display = 'none';
-            const reader = new FileReader();
-            reader.onload = function (ev) {
-                const ta = document.getElementById('cdsp-import-json-text');
-                if (ta && typeof ev.target?.result === 'string') {
-                    ta.value = ev.target.result;
+
+            if (e.target.id === 'cdsp-import-json-file' && e.target.files && e.target.files[0]) {
+                const file = e.target.files[0];
+                const hint = document.getElementById('cdsp-import-file-hint');
+                if (file.size > 524288) {
+                    if (hint) {
+                        hint.textContent = `Fichier « ${file.name} » (${Math.round(file.size / 1024)} Ko) prêt : les logos intégrés seront restaurés directement lors de l'import.`;
+                        hint.style.display = '';
+                    }
+                    return;
                 }
-            };
-            reader.readAsText(file);
-            return;
-        }
-
-        if (e.target.id === 'cdsp-enable-page-title') {
-            const row = document.getElementById('cdsp-page-title-row');
-            const input = document.getElementById('cdsp-page-title-input');
-            const baseTitle = window.__cdspOriginalGlpiTitle || document.title || '';
-            if (row) row.style.display = e.target.checked ? '' : 'none';
-            if (e.target.checked) {
-                const val = (input && input.value.trim() !== '') ? input.value.trim() : defaultPageTitle;
-                document.title = /\bGLPI\b/i.test(baseTitle)
-                    ? baseTitle.replace(/\bGLPI\b/gi, val)
-                    : (baseTitle ? `${baseTitle} - ${val}` : val);
-            } else {
-                document.title = baseTitle;
+                if (hint) hint.style.display = 'none';
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    const ta = document.getElementById('cdsp-import-json-text');
+                    if (ta && typeof ev.target?.result === 'string') {
+                        ta.value = ev.target.result;
+                    }
+                };
+                reader.readAsText(file);
+                return;
             }
-            return;
-        }
 
-        if (e.target.id === 'cdsp-entity-select') {
-            const url = new URL(window.location.href);
-            url.searchParams.set('entities_id', e.target.value);
-            window.location.href = url.toString();
-            return;
-        }
-
-        if (e.target.classList?.contains('cdsp-type-select')) {
-            syncRowTypeFields(e.target.closest('tr'), e.target.value);
-        } else if (e.target.classList?.contains('cdsp-indent-input')) {
-            syncIndentBadge(e.target.closest('tr'));
-        } else if (e.target.classList?.contains('cdsp-icon-select')) {
-            const preview = e.target.closest('td')?.querySelector('.cdsp-icon-preview');
-            if (preview) {
-                const safeIcon = String(e.target.value || 'ti-link').replace(/[^a-zA-Z0-9_-]/g, '');
-                preview.className = 'ti ' + (safeIcon || 'ti-link') + ' fs-3 cdsp-icon-preview';
+            if (e.target.id === 'cdsp-is-enabled') {
+                syncEnabledStateUI();
+                return;
             }
-        }
-    });
 
-    document.addEventListener('click', function (e) {
-        const confirmBtn = e.target.closest('[data-cdsp-confirm]');
-        if (confirmBtn) {
-            const msg = confirmBtn.getAttribute('data-cdsp-confirm');
-            if (msg && !window.confirm(msg)) {
+            if (e.target.id === 'cdsp-enable-page-title') {
+                const row = document.getElementById('cdsp-page-title-row');
+                const input = document.getElementById('cdsp-page-title-input');
+                const baseTitle = window.__cdspOriginalGlpiTitle || document.title || '';
+                if (row) row.style.display = e.target.checked ? '' : 'none';
+                if (e.target.checked) {
+                    const val = (input && input.value.trim() !== '') ? input.value.trim() : defaultPageTitle;
+                    if (val) {
+                        document.title = /\bGLPI\b/i.test(baseTitle)
+                            ? baseTitle.replace(/\bGLPI\b/gi, val)
+                            : (baseTitle ? `${baseTitle} - ${val}` : val);
+                    }
+                } else {
+                    document.title = baseTitle;
+                }
+                renderVisualPreviews();
+                return;
+            }
+
+            if (e.target.id === 'cdsp-entity-select') {
+                const url = new URL(window.location.href);
+                url.searchParams.set('entities_id', e.target.value);
+                window.location.href = url.toString();
+                return;
+            }
+
+            if (e.target.id === 'cdsp-global-ql-visibility') {
+                renderQuicklinksPreview();
+                return;
+            }
+
+            if (e.target.classList?.contains('cdsp-type-select')) {
+                syncRowTypeFields(e.target.closest('tr'), e.target.value);
+                renderQuicklinksPreview();
+            } else if (e.target.classList?.contains('cdsp-indent-input')) {
+                syncIndentBadge(e.target.closest('tr'));
+                renderQuicklinksPreview();
+            } else if (e.target.classList?.contains('cdsp-enabled-input') || e.target.classList?.contains('cdsp-visibility-select')) {
+                renderQuicklinksPreview();
+            } else if (e.target.classList?.contains('cdsp-icon-select')) {
+                const preview = e.target.closest('td')?.querySelector('.cdsp-icon-preview');
+                if (preview) {
+                    preview.className = 'ti ' + sanitizeIconClass(e.target.value) + ' fs-3 cdsp-icon-preview';
+                }
+                renderQuicklinksPreview();
+            }
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!getAppRoot()) return;
+
+            const tabBtn = e.target.closest('.cdspb-cfg-tab');
+            if (tabBtn) {
                 e.preventDefault();
+                applyActiveTab(tabBtn.getAttribute('data-cfg-tab') || 'visuals');
                 return;
             }
-        }
 
-        if (e.target.closest('#cdsp-toggle-import-btn')) {
-            e.preventDefault();
-            const panel = document.getElementById('cdsp-import-json-panel');
-            if (panel) panel.style.display = (panel.style.display === 'none') ? '' : 'none';
-            return;
-        }
+            const ifaceBtn = e.target.closest('.cdsp-preview-iface-btn');
+            if (ifaceBtn) {
+                e.preventDefault();
+                previewInterface = ifaceBtn.getAttribute('data-iface') === 'helpdesk' ? 'helpdesk' : 'central';
+                document.querySelectorAll('.cdsp-preview-iface-btn').forEach((b) => {
+                    b.classList.toggle('active', b === ifaceBtn);
+                });
+                renderQuicklinksPreview();
+                return;
+            }
 
-        const copyBtn = e.target.closest('#cdsp-copy-json-btn');
-        if (copyBtn) {
-            e.preventDefault();
-            const ta = document.getElementById('cdsp-import-json-text');
-            const txt = (ta && ta.value.trim()) ? ta.value : exportedJsonText;
-            const onCopied = () => {
-                const orig = copyBtn.innerHTML;
-                copyBtn.innerHTML = '<i class="ti ti-check me-1"></i> Copié';
-                setTimeout(() => { copyBtn.innerHTML = orig; }, 1500);
-            };
-            if (navigator.clipboard?.writeText) {
-                navigator.clipboard.writeText(txt).then(onCopied).catch(() => {
+            if (e.target.closest('#cdsp-quick-toggle-enabled')) {
+                e.preventDefault();
+                const chk = document.getElementById('cdsp-is-enabled');
+                if (chk) {
+                    chk.checked = !chk.checked;
+                    syncEnabledStateUI();
+                }
+                return;
+            }
+
+            const confirmBtn = e.target.closest('[data-cdsp-confirm]');
+            if (confirmBtn) {
+                const msg = confirmBtn.getAttribute('data-cdsp-confirm');
+                if (msg && !window.confirm(msg)) {
+                    e.preventDefault();
+                    return;
+                }
+            }
+
+            const copyBtn = e.target.closest('#cdsp-copy-json-btn');
+            if (copyBtn) {
+                e.preventDefault();
+                const ta = document.getElementById('cdsp-import-json-text');
+                const txt = (ta && ta.value.trim()) ? ta.value : exportedJsonText;
+                const onCopied = () => {
+                    copyBtn.textContent = '';
+                    const ico = document.createElement('i');
+                    ico.className = 'ti ti-check';
+                    const sp = document.createElement('span');
+                    sp.textContent = 'Copié';
+                    copyBtn.append(ico, sp);
+                    setTimeout(() => {
+                        copyBtn.textContent = '';
+                        const i2 = document.createElement('i');
+                        i2.className = 'ti ti-copy';
+                        const s2 = document.createElement('span');
+                        s2.textContent = 'Copier';
+                        copyBtn.append(i2, s2);
+                    }, 1500);
+                };
+                if (navigator.clipboard?.writeText) {
+                    navigator.clipboard.writeText(txt).then(onCopied).catch(() => {
+                        copyTextFallback(txt);
+                        onCopied();
+                    });
+                } else {
                     copyTextFallback(txt);
                     onCopied();
-                });
-            } else {
-                copyTextFallback(txt);
-                onCopied();
+                }
+                return;
             }
-            return;
+
+            if (e.target.closest('#cdsp-reset-title-btn')) {
+                e.preventDefault();
+                const input = document.getElementById('cdsp-page-title-input');
+                if (input) {
+                    input.value = defaultPageTitle;
+                    input.focus();
+                    renderVisualPreviews();
+                }
+                return;
+            }
+
+            if (e.target.closest('#cdsp-add-link-btn')) { e.preventDefault(); addQuicklinkItem('link'); return; }
+            if (e.target.closest('#cdsp-add-header-btn')) { e.preventDefault(); addQuicklinkItem('header'); return; }
+            if (e.target.closest('#cdsp-add-divider-btn')) { e.preventDefault(); addQuicklinkItem('divider'); return; }
+
+            const upBtn = e.target.closest('.cdsp-move-up-btn');
+            if (upBtn) {
+                e.preventDefault();
+                const row = upBtn.closest('tr');
+                if (row?.previousElementSibling) {
+                    row.parentElement.insertBefore(row, row.previousElementSibling);
+                    renderQuicklinksPreview();
+                }
+                return;
+            }
+
+            const downBtn = e.target.closest('.cdsp-move-down-btn');
+            if (downBtn) {
+                e.preventDefault();
+                const row = downBtn.closest('tr');
+                if (row?.nextElementSibling) {
+                    row.parentElement.insertBefore(row, row.nextElementSibling);
+                    renderQuicklinksPreview();
+                }
+                return;
+            }
+
+            const removeBtn = e.target.closest('.cdsp-remove-link-btn');
+            if (removeBtn) {
+                e.preventDefault();
+                removeBtn.closest('tr')?.remove();
+                renderQuicklinksPreview();
+            }
+        });
+
+        if (typeof MutationObserver !== 'undefined') {
+            new MutationObserver(renderVisualPreviews).observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ['data-bs-theme']
+            });
         }
 
-        if (e.target.closest('#cdsp-reset-title-btn')) {
-            e.preventDefault();
-            const input = document.getElementById('cdsp-page-title-input');
-            if (input) { input.value = defaultPageTitle; input.focus(); }
-            return;
-        }
+        ['turbo:load', 'htmx:afterSwap'].forEach((evtName) => {
+            document.addEventListener(evtName, initConfigUi);
+        });
+    }
 
-        if (e.target.closest('#cdsp-add-link-btn')) { e.preventDefault(); addQuicklinkItem('link'); return; }
-        if (e.target.closest('#cdsp-add-header-btn')) { e.preventDefault(); addQuicklinkItem('header'); return; }
-        if (e.target.closest('#cdsp-add-divider-btn')) { e.preventDefault(); addQuicklinkItem('divider'); return; }
-
-        const upBtn = e.target.closest('.cdsp-move-up-btn');
-        if (upBtn) {
-            e.preventDefault();
-            const row = upBtn.closest('tr');
-            if (row?.previousElementSibling) row.parentElement.insertBefore(row, row.previousElementSibling);
-            return;
-        }
-
-        const downBtn = e.target.closest('.cdsp-move-down-btn');
-        if (downBtn) {
-            e.preventDefault();
-            const row = downBtn.closest('tr');
-            if (row?.nextElementSibling) row.parentElement.insertBefore(row, row.nextElementSibling);
-            return;
-        }
-
-        const removeBtn = e.target.closest('.cdsp-remove-link-btn');
-        if (removeBtn) {
-            e.preventDefault();
-            removeBtn.closest('tr')?.remove();
-        }
-    });
+    initConfigUi();
 })();
 </script>

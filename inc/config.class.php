@@ -1002,17 +1002,28 @@ class PluginCdspbrandingConfig extends CommonDBTM
 
     public static function showConfigPage(int $entityId = 0): void
     {
-        $entityId       = max(0, $entityId);
-        $resolvedConfig = self::resolveForEntity($entityId);
-        $pluginWebDir   = self::getWebPath();
+        $entityId        = max(0, $entityId);
+        $resolvedConfig  = self::resolveForEntity($entityId);
+        $pluginWebDir    = self::getWebPath();
+        $entitiesOptions = self::getEntitiesOptions();
+        $entityLabel     = $entitiesOptions[$entityId] ?? self::getEntityName($entityId);
+        $activeLinks     = 0;
+        foreach (($resolvedConfig['links'] ?? []) as $lnk) {
+            if (($lnk['type'] ?? 'link') === 'link' && !empty($lnk['enabled'])) {
+                $activeLinks++;
+            }
+        }
 
         \Glpi\Application\View\TemplateRenderer::getInstance()->display(
             '@cdspbranding/config.html.twig',
             [
                 'plugin_version'           => self::getPluginVersion(),
                 'selected_entity'          => $entityId,
-                'entities_options'         => self::getEntitiesOptions(),
+                'selected_entity_label'    => $entityLabel,
+                'entities_options'         => $entitiesOptions,
                 'config'                   => $resolvedConfig,
+                'active_links_count'       => $activeLinks,
+                'glpi_primary_hex'         => self::detectGlpiPrimaryColor(),
                 'default_page_title'       => self::getDefaultPageTitle(),
                 'exported_config_json'     => self::exportConfigJson($entityId, false),
                 'available_icons'          => self::getAvailableIcons(),

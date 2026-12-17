@@ -6,6 +6,17 @@ Le format s'appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ## [Non publié]
 
+## [0.7.0] - 2026-12-17
+
+### Ajouté
+- Feuille de styles statique dédiée `public/css/cdspbranding-admin.css` (chargée via `add_css` indépendamment de `is_enabled`) pour garantir l'habillage GLPI 12 / Tabler de la page Configuration en thèmes clair et sombre.
+- Aperçu visuel en direct dans l'onglet *Visuels* (onglet navigateur, bandeau GLPI, écran de connexion et prévisualisation locale immédiate des images sélectionnées avant enregistrement).
+- Aperçu interactif temps réel du menu déroulant *Liens rapides* dans l'onglet dédié avec bascule d'interface *Standard* / *Simplifiée* reproduisant le filtrage serveur.
+
+### Modifié
+- Harmonisation visuelle GLPI 12 / Tabler de la page Configuration (`templates/config.html.twig`, `inc/config.class.php`) alignée sur la charte `cdspai` : bandeau d'en-tête unifié avec actions et sélecteur d'entité alignés à gauche, onglets horizontaux dédiés (`.cdspb-tabs`, immunisés contre `.nav-tabs`) regroupant *Visuels*, *Liens rapides* et *Héritage & Export JSON*, boutons sobres compatibles clair/sombre et pied de carte unifié avec bouton `Enregistrer` persistant.
+- Mémorisation de l'onglet actif de configuration dans `localStorage`.
+
 ## [0.6.1] - 2026-12-16
 
 ### Corrigé
@@ -57,7 +68,8 @@ Le format s'appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 ### Modifié
 - Évolutions de la configuration (`inc/config.class.php`, `front/config.php`, `templates/config.html.twig`), du hook (`hook.php`) et des assets (`public/css/cdsp.css.php`, `public/js/cdsp.js.php`) pour GLPI `>= 12.0.0`.
 
-[Non publié]: https://github.com/pat976/cdspbranding/compare/v0.6.1...HEAD
+[Non publié]: https://github.com/pat976/cdspbranding/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/pat976/cdspbranding/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/pat976/cdspbranding/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/pat976/cdspbranding/compare/v0.5.3...v0.6.0
 [0.5.3]: https://github.com/pat976/cdspbranding/releases/tag/v0.5.3
