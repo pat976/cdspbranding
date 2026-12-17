@@ -204,41 +204,27 @@
                         </div>
                     </div>
 
-                    {# 3. Favicon & Réinitialisation des visuels côte à côte #}
-                    <div class="row g-3 mb-3">
-                        <div class="col-lg-6">
-                            <div class="cdspb-subbox border rounded p-3 h-100 d-flex flex-wrap align-items-center justify-content-between gap-3">
-                                <div>
-                                    <div class="fw-semibold small"><i class="ti ti-app-window me-1 text-primary"></i>Favicon généré automatiquement</div>
-                                    <div class="text-secondary small">Créé à partir du logo bandeau sur la couleur principale du thème GLPI.</div>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <span class="cdspb-favicon-chip cdspb-favicon-chip-lg" id="cdsp-favicon-chip" style="background-color: {{ glpi_primary_hex }};">
-                                        {% if favicon_preview_url %}
-                                            <img src="{{ favicon_preview_url }}" id="cdsp-favicon-preview" alt="Favicon">
-                                        {% else %}
-                                            <span id="cdsp-favicon-fallback">G</span>
-                                        {% endif %}
-                                    </span>
-                                    <span class="text-secondary small" id="cdsp-favicon-label">
-                                        {{ favicon_preview_url ? 'Généré depuis le logo bandeau' : 'Favicon GLPI natif' }}
-                                    </span>
+                    {# 3. Barre compacte Favicon + action Rétablir les visuels GLPI #}
+                    <div class="cdspb-subbox border rounded px-3 py-2 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="cdspb-favicon-chip cdspb-favicon-chip-lg flex-shrink-0" id="cdsp-favicon-chip" style="background-color: {{ glpi_primary_hex }};">
+                                {% if favicon_preview_url %}
+                                    <img src="{{ favicon_preview_url }}" id="cdsp-favicon-preview" alt="Favicon">
+                                {% else %}
+                                    <span id="cdsp-favicon-fallback">G</span>
+                                {% endif %}
+                            </span>
+                            <div>
+                                <div class="fw-semibold small">Favicon généré automatiquement</div>
+                                <div class="text-secondary small" id="cdsp-favicon-label">
+                                    {{ favicon_preview_url ? 'Créé à partir du logo bandeau sur la couleur principale du thème GLPI.' : 'Favicon GLPI natif (généré automatiquement dès qu’un logo bandeau est défini).' }}
                                 </div>
                             </div>
                         </div>
-
-                        <div class="col-lg-6">
-                            <div class="cdspb-subbox border rounded p-3 h-100 d-flex flex-wrap align-items-center justify-content-between gap-3">
-                                <div>
-                                    <div class="fw-semibold small"><i class="ti ti-photo-off me-1 text-secondary"></i>Réinitialiser les visuels de cette entité</div>
-                                    <div class="text-secondary small">Supprime les logos personnalisés et rétablit les visuels GLPI natifs.</div>
-                                </div>
-                                <button type="submit" name="reset_default_visuals" value="1" class="cdspb-banner-btn cdspb-banner-btn-danger" data-cdsp-confirm="Supprimer les logos personnalisés et rétablir les visuels GLPI par défaut pour cette entité ?">
-                                    <i class="ti ti-photo-off"></i>
-                                    <span>Rétablir les visuels GLPI</span>
-                                </button>
-                            </div>
-                        </div>
+                        <button type="submit" name="reset_default_visuals" value="1" class="cdspb-banner-btn cdspb-banner-btn-danger" data-cdsp-confirm="Supprimer les logos personnalisés et rétablir les visuels GLPI par défaut pour cette entité ?">
+                            <i class="ti ti-photo-off"></i>
+                            <span>Rétablir les visuels GLPI</span>
+                        </button>
                     </div>
 
                     {# 4. Aperçu visuel en direct en dessous (avec bascule Thème clair / Thème sombre) #}
@@ -263,8 +249,8 @@
                             <div class="row g-3 align-items-start">
                                 <div class="col-md-4">
                                     <div class="text-secondary fw-semibold mb-1">Onglet du navigateur &amp; Favicon</div>
-                                    <div class="cdspb-browser-strip is-light-stage mb-2" id="cdsp-preview-browser-strip">
-                                        <div class="cdspb-browser-tab">
+                                    <div class="cdspb-browser-strip mb-2" id="cdsp-preview-browser-strip">
+                                        <div class="cdspb-browser-tab is-light-tab" id="cdsp-preview-browser-tab">
                                             <span class="cdspb-favicon-chip" id="cdsp-preview-tab-favicon" style="background-color: {{ glpi_primary_hex }};">
                                                 {% if favicon_preview_url %}
                                                     <img src="{{ favicon_preview_url }}" alt="Favicon">
@@ -859,10 +845,10 @@
             loginTitleEl.textContent = 'Connexion : ' + (hasCustomTitle ? ('Authentification - ' + rawTitle) : 'Authentification - GLPI');
         }
 
-        const browserStrip = document.getElementById('cdsp-preview-browser-strip');
-        if (browserStrip) {
-            browserStrip.classList.toggle('is-dark-stage', dark);
-            browserStrip.classList.toggle('is-light-stage', !dark);
+        const browserTab = document.getElementById('cdsp-preview-browser-tab');
+        if (browserTab) {
+            browserTab.classList.toggle('is-dark-tab', dark);
+            browserTab.classList.toggle('is-light-tab', !dark);
         }
 
         const bannerBar = document.getElementById('cdsp-preview-banner-bar');

@@ -13,6 +13,8 @@ Le format s'appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ### Corrigé
 - Synchronisation automatique du favicon de l'aperçu en direct avec le favicon dynamique généré par `public/js/cdsp.js.php` selon la palette réelle du thème GLPI.
+- Limitation du passage en thème sombre de l'aperçu *Onglet du navigateur* au seul fond de l'onglet simulé (sans noircir la zone environnante).
+- Regroupement compact du bloc *Favicon* et du bouton *Rétablir les visuels GLPI* sur une seule barre légère sous la grille des logos.
 
 ## [0.7.2] - 2026-12-17
 
